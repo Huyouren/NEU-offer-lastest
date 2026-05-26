@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}发布岗位 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- 页面标题 -->
+            <div class="text-center mb-4">
+                <h2 class="page-title"><i class="fas fa-plus-circle me-2"></i>发布新岗位</h2>
+                <p class="text-muted">填写岗位信息，吸引优秀人才</p>
+            </div>
+
+            <!-- 发布表单 -->
+            <div class="card modern-card">
+                <div class="card-body p-4">
+                    <form method="POST" id="postJobForm">
+                        <!-- 基本信息 -->
+                        <div class="form-section mb-4">
+                            <h5 class="section-title mb-3">
+                                <i class="fas fa-info-circle me-2"></i>基本信息
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="title" class="form-label required">岗位名称</label>
+                                <input type="text" class="form-control" id="title" name="title" 
+                                       placeholder="例如：Python后端开发工程师" required>
+                                <div class="form-text">请填写具体的岗位名称</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="job_type" class="form-label required">岗位类型</label>
+                                    <select class="form-select" id="job_type" name="job_type" required>
+                                        <option value="">请选择</option>
+                                        <option value="fulltime">全职</option>
+                                        <option value="internship">实习</option>
+                                        <option value="parttime">兼职</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="location" class="form-label required">工作地点</label>
+                                    <input type="text" class="form-control" id="location" name="location" 
+                                           placeholder="例如：北京" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="salary_range" class="form-label">薪资范围</label>
+                                <input type="text" class="form-control" id="salary_range" name="salary_range" 
+                                       placeholder="例如：10k-15k 或 200元/天">
+                                <div class="form-text">选填，可以填写具体范围或面议</div>
+                            </div>
+                        </div>
+
+                        <!-- 岗位描述 -->
+                        <div class="form-section mb-4">
+                            <h5 class="section-title mb-3">
+                                <i class="fas fa-align-left me-2"></i>岗位描述
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label required">工作内容</label>
+                                <textarea class="form-control" id="description" name="description" 
+                                          rows="6" placeholder="请详细描述岗位的工作内容、职责等" required></textarea>
+                                <div class="form-text">建议使用分点描述，让求职者更清晰了解岗位</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="requirements" class="form-label">任职要求</label>
+                                <textarea class="form-control" id="requirements" name="requirements" 
+                                          rows="6" placeholder="请描述对候选人的要求，如学历、技能、经验等"></textarea>
+                                <div class="form-text">选填，但建议填写以提高匹配度</div>
+                            </div>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-gradient flex-fill">
+                                <i class="fas fa-paper-plane me-2"></i>发布岗位
+                            </button>
+                            <a href="{{ url_for('jobs.my_jobs') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 温馨提示 -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading"><i class="fas fa-lightbulb me-2"></i>发布提示</h6>
+                <ul class="mb-0">
+                    <li>请确保岗位信息真实有效</li>
+                    <li>详细的岗位描述能吸引更多优秀人才</li>
+                    <li>发布后可以在"我的发布"中管理岗位</li>
+                    <li>岗位将在审核通过后展示给求职者</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.form-section {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+}
+
+.section-title {
+    color: #2d3748;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: #e53e3e;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-primary-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.alert-info {
+    background: #ebf8ff;
+    border: 1px solid #bee3f8;
+    border-radius: 10px;
+}
+
+.alert-info .alert-heading {
+    color: #2c5282;
+}
+
+.alert-info ul {
+    color: #2d3748;
+    padding-left: 20px;
+}
+</style>
+
+<script>
+// 表单验证
+document.getElementById('postJobForm').addEventListener('submit', function(e) {
+    const title = document.getElementById('title').value.trim();
+    const jobType = document.getElementById('job_type').value;
+    const location = document.getElementById('location').value.trim();
+    const description = document.getElementById('description').value.trim();
+    
+    if (!title || !jobType || !location || !description) {
+        e.preventDefault();
+        alert('请填写所有必填项！');
+        return false;
+    }
+    
+    if (description.length < 20) {
+        e.preventDefault();
+        alert('工作内容描述至少需要20个字符！');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}申请岗位 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h4>{{ job.title }}</h4>
+                    <p class="text-muted">{{ job.company_name }}</p>
+                    <hr>
+                    <p><strong>工作地点：</strong>{{ job.location }}</p>
+                    <p><strong>薪资范围：</strong>{{ job.salary_range or '面议' }}</p>
+                </div>
+            </div>
+            
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-4">投递申请</h2>
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.resume_text.label(class="form-label") }}
+                            {{ form.resume_text(class="form-control" + (" is-invalid" if form.resume_text.errors else ""), rows=10) }}
+                            <div class="form-text">{{ form.resume_text.description }}</div>
+                            {% if form.resume_text.errors %}
+                                <div class="invalid-feedback">{{ form.resume_text.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.cover_letter.label(class="form-label") }}
+                            {{ form.cover_letter(class="form-control", rows=5) }}
+                            <div class="form-text">{{ form.cover_letter.description }}</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('jobs.detail', job_id=job.id) }}" class="btn btn-outline-secondary">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

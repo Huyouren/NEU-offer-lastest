@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}平台数据 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4">
+        <h2 class="page-title">
+            <i class="fas fa-chart-bar me-2"></i>平台数据
+        </h2>
+        <p class="text-muted">NeuOffer平台运营数据统计</p>
+    </div>
+
+    <!-- 核心指标 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ total_users }}</div>
+                    <div class="stat-label">注册用户</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ total_jobs }}</div>
+                    <div class="stat-label">总岗位数</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ active_jobs }}</div>
+                    <div class="stat-label">招聘中岗位</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <i class="fas fa-paper-plane"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ total_applications }}</div>
+                    <div class="stat-label">总投递数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 用户角色分布 -->
+        <div class="col-lg-6">
+            <div class="modern-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4">
+                        <i class="fas fa-user-tag me-2 text-primary"></i>用户角色分布
+                    </h5>
+                    <div class="role-stats">
+                        <div class="role-item">
+                            <div class="role-info">
+                                <span class="role-icon">👨‍🎓</span>
+                                <span class="role-name">学生用户</span>
+                            </div>
+                            <div class="role-bar">
+                                <div class="role-progress role-progress-student" data-width="{{ (student_count / (total_users or 1) * 100)|round(1) }}"></div>
+                            </div>
+                            <span class="role-count">{{ student_count }}</span>
+                        </div>
+                        <div class="role-item">
+                            <div class="role-info">
+                                <span class="role-icon">🏢</span>
+                                <span class="role-name">企业用户</span>
+                            </div>
+                            <div class="role-bar">
+                                <div class="role-progress role-progress-company" data-width="{{ (company_count / (total_users or 1) * 100)|round(1) }}"></div>
+                            </div>
+                            <span class="role-count">{{ company_count }}</span>
+                        </div>
+                        <div class="role-item">
+                            <div class="role-info">
+                                <span class="role-icon">👑</span>
+                                <span class="role-name">管理员</span>
+                            </div>
+                            <div class="role-bar">
+                                <div class="role-progress role-progress-admin" data-width="{{ (admin_count / (total_users or 1) * 100)|round(1) }}"></div>
+                            </div>
+                            <span class="role-count">{{ admin_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 投递状态分布 -->
+        <div class="col-lg-6">
+            <div class="modern-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4">
+                        <i class="fas fa-chart-pie me-2 text-primary"></i>投递状态分布
+                    </h5>
+                    <div class="status-stats">
+                        <div class="status-item pending">
+                            <div class="status-circle">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="status-info">
+                                <div class="status-count">{{ pending_apps }}</div>
+                                <div class="status-label">待处理</div>
+                            </div>
+                        </div>
+                        <div class="status-item accepted">
+                            <div class="status-circle">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="status-info">
+                                <div class="status-count">{{ accepted_apps }}</div>
+                                <div class="status-label">已通过</div>
+                            </div>
+                        </div>
+                        <div class="status-item rejected">
+                            <div class="status-circle">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="status-info">
+                                <div class="status-count">{{ rejected_apps }}</div>
+                                <div class="status-label">未通过</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 运营提示 -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert-card">
+                <div class="alert-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="alert-content">
+                    <h5>📊 数据说明</h5>
+                    <p class="mb-0">以上数据为平台实时统计，更多详细的数据分析功能正在开发中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    /* 统计卡片 */
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+        transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    /* 角色统计 */
+    .role-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .role-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .role-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 120px;
+        flex-shrink: 0;
+    }
+    
+    .role-icon {
+        font-size: 1.5rem;
+    }
+    
+    .role-name {
+        font-weight: 500;
+        color: #2d3748;
+    }
+    
+    .role-bar {
+        flex-grow: 1;
+        height: 10px;
+        background: #f0f0f0;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    
+    .role-progress {
+        height: 100%;
+        border-radius: 5px;
+        transition: width 0.5s ease;
+    }
+    
+    .role-progress-student {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .role-progress-company {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .role-progress-admin {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .role-count {
+        font-weight: 700;
+        color: #2d3748;
+        width: 50px;
+        text-align: right;
+    }
+    
+    /* 状态统计 */
+    .status-stats {
+        display: flex;
+        justify-content: space-around;
+        padding: 20px 0;
+    }
+    
+    .status-item {
+        text-align: center;
+    }
+    
+    .status-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .status-item.pending .status-circle {
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        color: #92400e;
+    }
+    
+    .status-item.accepted .status-circle {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .status-item.rejected .status-circle {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .status-count {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .status-label {
+        color: #718096;
+    }
+    
+    /* 提示卡片 */
+    .alert-card {
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        border-radius: 16px;
+        padding: 20px 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .alert-icon {
+        font-size: 2rem;
+        color: #667eea;
+    }
+    
+    .alert-content h5 {
+        margin: 0 0 5px 0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .alert-content p {
+        color: #4a5568;
+    }
+</style>
+
+<script>
+    // 设置进度条宽度
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.role-progress').forEach(function(el) {
+            var width = el.getAttribute('data-width');
+            if (width) {
+                el.style.width = width + '%';
+            }
+        });
+    });
+</script>
+{% endblock %}

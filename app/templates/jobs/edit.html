@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}编辑岗位 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-4">编辑岗位</h2>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">岗位名称 *</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   value="{{ job.title }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="company_name" class="form-label">企业名称 *</label>
+                            <input type="text" class="form-control" id="company_name" name="company_name" 
+                                   value="{{ job.company_name }}" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="job_type" class="form-label">岗位类型 *</label>
+                                <select class="form-select" id="job_type" name="job_type" required>
+                                    <option value="internship" {% if job.job_type == 'internship' %}selected{% endif %}>实习</option>
+                                    <option value="fulltime" {% if job.job_type == 'fulltime' %}selected{% endif %}>全职</option>
+                                    <option value="parttime" {% if job.job_type == 'parttime' %}selected{% endif %}>**###**</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="location" class="form-label">工作地点 *</label>
+                                <input type="text" class="form-control" id="location" name="location" 
+                                       value="{{ job.location }}" required>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="salary_range" class="form-label">薪资范围</label>
+                                <input type="text" class="form-control" id="salary_range" name="salary_range" 
+                                       value="{{ job.salary_range or '' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">岗位描述 *</label>
+                            <textarea class="form-control" id="description" name="description" rows="6" required>{{ job.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">岗位要求</label>
+                            <textarea class="form-control" id="requirements" name="requirements" rows="4">{{ job.requirements or '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="deadline" class="form-label">截止日期</label>
+                            <input type="date" class="form-control" id="deadline" name="deadline" 
+                                   value="{{ job.deadline.strftime('%Y-%m-%d') if job.deadline else '' }}">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">保存修改</button>
+                            <a href="{{ url_for('jobs.detail', job_id=job.id) }}" class="btn btn-outline-secondary">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

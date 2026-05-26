@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}今日入账 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1"><i class="fas fa-dollar-sign me-2"></i>今日入账</h2>
+            <p class="text-muted mb-0">查看今日充值记录和收入统计</p>
+        </div>
+        <button class="btn btn-success" onclick="exportToExcel()">
+            <i class="fas fa-file-excel me-2"></i>导出Excel
+        </button>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card stat-income">
+                <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">¥{{ "%.2f"|format(today_income) }}</div>
+                    <div class="stat-label">实际收入</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card stat-bonus">
+                <div class="stat-icon"><i class="fas fa-gift"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">¥{{ "%.2f"|format(today_bonus) }}</div>
+                    <div class="stat-label">赠送金额</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card stat-total">
+                <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">¥{{ "%.2f"|format(today_total) }}</div>
+                    <div class="stat-label">总到账</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card stat-count">
+                <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ record_count }}</div>
+                    <div class="stat-label">充值笔数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 充值记录列表 -->
+    <div class="card modern-card">
+        <div class="card-body">
+            <h5 class="card-title mb-3"><i class="fas fa-list me-2"></i>充值记录</h5>
+            
+            {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="incomeTable">
+                    <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>用户</th>
+                            <th>充值金额</th>
+                            <th>赠送金额</th>
+                            <th>总计</th>
+                            <th>支付方式</th>
+                            <th>时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td><code>{{ record.order_no }}</code></td>
+                            <td>{{ record.user.username }}</td>
+                            <td class="text-success fw-bold">¥{{ "%.2f"|format(record.amount) }}</td>
+                            <td class="text-warning">¥{{ "%.2f"|format(record.bonus) }}</td>
+                            <td class="text-primary fw-bold">¥{{ "%.2f"|format(record.amount + record.bonus) }}</td>
+                            <td>
+                                {% if record.payment_method == 'wechat' %}
+                                <span class="badge bg-success"><i class="fab fa-weixin me-1"></i>微信</span>
+                                {% elif record.payment_method == 'alipay' %}
+                                <span class="badge bg-info"><i class="fab fa-alipay me-1"></i>支付宝</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ record.payment_method }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.created_at.strftime('%H:%M:%S') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <p class="text-muted">今日暂无充值记录</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-right: 15px;
+}
+
+.stat-income .stat-icon { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+.stat-bonus .stat-icon { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: white; }
+.stat-total .stat-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.stat-count .stat-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+
+.stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.table th {
+    background: #f7fafc;
+    color: #4a5568;
+    font-weight: 600;
+    border: none;
+}
+</style>
+
+<script>
+function exportToExcel() {
+    // 简单的Excel导出（使用表格数据）
+    const table = document.getElementById('incomeTable');
+    if (!table) {
+        alert('暂无数据可导出');
+        return;
+    }
+    
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    for (let row of rows) {
+        const cols = row.querySelectorAll('td, th');
+        const csvRow = [];
+        for (let col of cols) {
+            csvRow.push(col.innerText);
+        }
+        csv.push(csvRow.join(','));
+    }
+    
+    const csvContent = csv.join('\n');
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '今日入账_' + new Date().toISOString().split('T')[0] + '.csv';
+    link.click();
+}
+</script>
+{% endblock %}

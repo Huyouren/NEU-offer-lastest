@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}AI助手 - NeuOffer{% endblock %}
+{% block content %}
+<meta http-equiv="refresh" content="0; url={{ url_for('ai.index') }}">
+<div class="container py-5">
+  <div class="row"><div class="col-lg-8 mx-auto">
+    <div class="alert alert-info">页面已合并到 AI 助手，请使用统一页面的“职业规划”模式。</div>
+  </div></div>
+</div>
+{% endblock %}
+
+<style>
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+</style>
+
+<script>
+document.getElementById('careerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = document.getElementById('questionInput').value.trim();
+    if (!q) return;
+    const box = document.getElementById('answer');
+    const section = document.getElementById('answerSection');
+    section.style.display = 'block';
+    box.textContent = 'AI 正在思考...';
+    try {
+        const resp = await fetch('{{ url_for('ai.career_advice_api') }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: q })
+        });
+        const data = await resp.json();
+        if (!data.success) throw new Error(data.error || '获取建议失败');
+        box.textContent = data.answer || '暂无建议';
+    } catch (err) {
+        box.textContent = err.message;
+    }
+});
+</script>
+{% endblock %}

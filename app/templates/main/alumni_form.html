@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if record else '添加' }}学长去向 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card modern-card">
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-{{ 'edit' if record else 'plus' }} me-2"></i>
+                        {{ '编辑' if record else '添加' }}学长去向
+                    </h3>
+
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" 
+                                       value="{{ record.name if record else '' }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">学号</label>
+                                <input type="text" class="form-control" name="student_id" 
+                                       value="{{ record.student_id if record else '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">专业</label>
+                                <input type="text" class="form-control" name="major" 
+                                       value="{{ record.major if record else '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">毕业年份</label>
+                                <input type="text" class="form-control" name="graduation_year" 
+                                       value="{{ record.graduation_year if record else '' }}" 
+                                       placeholder="例如：2023">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">公司 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="company" 
+                                       value="{{ record.company if record else '' }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">职位</label>
+                                <input type="text" class="form-control" name="position" 
+                                       value="{{ record.position if record else '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">工作地点</label>
+                                <input type="text" class="form-control" name="location" 
+                                       value="{{ record.location if record else '' }}" 
+                                       placeholder="例如：北京">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">薪资范围</label>
+                                <input type="text" class="form-control" name="salary_range" 
+                                       value="{{ record.salary_range if record else '' }}" 
+                                       placeholder="例如：20-30万/年">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注说明</label>
+                            <textarea class="form-control" name="description" rows="4" 
+                                      placeholder="可以填写学长的建议、经验分享等">{{ record.description if record else '' }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('main.alumni_manage') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>返回
+                            </a>
+                            <button type="submit" class="btn btn-primary-gradient">
+                                <i class="fas fa-save me-2"></i>保存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.btn-primary-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+}
+
+.btn-primary-gradient:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    color: white;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+</style>
+{% endblock %}

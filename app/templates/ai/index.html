@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}AI职业助手 - NeuOffer{% endblock %}
+
+{% block content %}
+<!-- 统一 AI 助手界面 -->
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-9 mx-auto">
+            <div class="text-center mb-4">
+                <h2 class="page-title"><i class="fas fa-robot me-2"></i>AI职业助手</h2>
+                <p class="text-muted">五合一：简历优化 / 岗位匹配 / 职业规划 / 面试教练 / 智能问答</p>
+            </div>
+
+            <!-- 模式切换 -->
+            <div class="card modern-card mb-3">
+                <div class="card-body p-3 p-md-4">
+                    <div class="mode-tabs">
+                        <button class="mode-btn active" data-mode="resume"><i class="fas fa-file-alt me-1"></i>简历优化</button>
+                        <button class="mode-btn" data-mode="match"><i class="fas fa-search me-1"></i>岗位匹配</button>
+                        <button class="mode-btn" data-mode="advisor"><i class="fas fa-compass me-1"></i>职业规划</button>
+                        <button class="mode-btn" data-mode="interview"><i class="fas fa-microphone-alt me-1"></i>面试教练</button>
+                        <button class="mode-btn" data-mode="chat"><i class="fas fa-comments me-1"></i>智能问答</button>
+                    </div>
+                    <div class="text-muted small mt-2" id="helperText">输入你的简历文本，AI 将给出优化建议</div>
+                </div>
+            </div>
+
+            <!-- 主输入区 -->
+            <div class="card modern-card mb-3">
+                <div class="card-body p-4">
+                    <form id="aiForm" class="d-flex flex-column gap-3"
+                          data-url-resume="{{ url_for('ai.optimize_resume_api') }}"
+                          data-url-match="{{ url_for('ai.match_jobs_api') }}"
+                          data-url-advisor="{{ url_for('ai.career_advice_api') }}"
+                          data-url-interview="{{ url_for('ai.interview_practice_api') }}"
+                          data-url-chat="{{ url_for('ai.general_chat_api') }}">
+                        <textarea id="mainInput" class="form-control" rows="10" placeholder="请粘贴你的简历内容，或输入技能/问题/岗位..."></textarea>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="submit" class="btn btn-primary-gradient">
+                                <i class="fas fa-paper-plane me-2"></i>发送到 AI
+                            </button>
+                            <button type="button" id="clearBtn" class="btn btn-outline-secondary">清空</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 输出区 -->
+            <div id="resultSection" class="card modern-card" style="display:none;">
+                <div class="card-body p-4">
+                    <div id="resultContainer" class="d-grid gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .mode-tabs {display:flex; gap:8px; flex-wrap:wrap;}
+    .mode-btn {border:1px solid #e2e8f0; background:#fff; color:#2d3748; padding:8px 12px; border-radius:10px; font-weight:600;}
+    .mode-btn.active {background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; border:none;}
+    .resume-card {border-left:4px solid #667eea; background:#f8fafc; padding:14px; border-radius:10px;}
+    .match-card {border:1px solid #e2e8f0; background:#f8fafc; padding:12px; border-radius:10px;}
+    .match-title {font-weight:700;}
+    .match-meta {color:#4a5568;}
+    .match-score {color:#667eea; font-weight:700;}
+    .advisor-card {background:#f8fafc; padding:14px; border-radius:10px;}
+    .question-item {padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc;}
+    .score-circle {width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:8px;}
+    .chat-message {display:flex; gap:12px; margin-bottom:16px; align-items:flex-start;}
+    .user-message {justify-content:flex-end;}
+    .user-message .message-content {background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; padding:12px 16px; border-radius:18px 18px 4px 18px; max-width:70%;}
+    .ai-message {justify-content:flex-start;}
+    .ai-message .message-avatar {width:36px; height:36px; border-radius:50%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; color:#667eea; flex-shrink:0;}
+    .ai-message .message-content {background:#f8fafc; padding:12px 16px; border-radius:18px 18px 18px 4px; max-width:70%; border:1px solid #e2e8f0;}
+</style>
+
+<script>
+var mode = 'resume';
+var modeBtns = document.querySelectorAll('.mode-btn');
+var helperText = document.getElementById('helperText');
+var mainInput = document.getElementById('mainInput');
+var form = document.getElementById('aiForm');
+var clearBtn = document.getElementById('clearBtn');
+var resultSection = document.getElementById('resultSection');
+var resultContainer = document.getElementById('resultContainer');
+
+// 从 data 属性获取 API URLs
+var apiUrls = {
+    resume: form.getAttribute('data-url-resume'),
+    match: form.getAttribute('data-url-match'),
+    advisor: form.getAttribute('data-url-advisor'),
+    interview: form.getAttribute('data-url-interview'),
+    chat: form.getAttribute('data-url-chat')
+};
+
+var helpers = {
+    resume: '输入你的简历文本，AI 将给出优化建议',
+    match: '输入技能与偏好（用逗号分隔），AI 推荐岗位',
+    advisor: '输入你的职业问题，AI 给出方向建议',
+    interview: '输入岗位（可加公司），AI 生成面试题。如：后端开发，字节跳动',
+    chat: '输入任何问题，AI 将为你解答（支持多轮对话）'
+};
+
+modeBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        modeBtns.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        helperText.textContent = helpers[mode];
+        mainInput.placeholder = helpers[mode];
+        resultSection.style.display = 'none';
+        resultContainer.innerHTML = '';
+    });
+});
+
+clearBtn.addEventListener('click', function() { mainInput.value = ''; });
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var text = mainInput.value.trim();
+    if (!text) return;
+    resultSection.style.display = 'block';
+    resultContainer.innerHTML = '<div class="text-muted">AI 正在处理...</div>';
+    
+    handleSubmit(text);
+});
+
+async function handleSubmit(text) {
+    try {
+        if (mode === 'resume') {
+            var resp = await fetch(apiUrls.resume, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ resume_text: text })
+            });
+            var data = await resp.json();
+            if (!data.success) throw new Error(data.error || '优化失败');
+            var score = data.score || 75;
+            var suggestions = data.suggestions || [];
+            var html = '<div class="d-flex align-items-center gap-3 resume-card">' +
+                '<div class="score-circle"><div>' + score + '</div></div>' +
+                '<div><div class="fw-bold">简历评分</div><div class="text-muted">建议按下述条目优化</div></div>' +
+                '</div>';
+            suggestions.forEach(function(s) {
+                html += '<div class="resume-card">' +
+                    '<div class="fw-bold mb-1">' + (s.title || '优化建议') + '</div>' +
+                    '<div>' + (s.content || '') + '</div>' +
+                    '</div>';
+            });
+            resultContainer.innerHTML = html;
+        } else if (mode === 'match') {
+            var skills = text.split(/[，,]/).map(function(s) { return s.trim(); }).filter(Boolean);
+            var resp = await fetch(apiUrls.match, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ skills: skills, preferences: {} })
+            });
+            var data = await resp.json();
+            if (!data.success) throw new Error(data.error || '匹配失败');
+            var jobs = data.jobs || [];
+            if (jobs.length === 0) { resultContainer.innerHTML = '<div class="text-muted">暂未匹配到合适岗位</div>'; return; }
+            var html = '';
+            jobs.forEach(function(j) {
+                html += '<div class="match-card">' +
+                    '<div class="match-title">' + j.title + ' · ' + j.company + '</div>' +
+                    '<div class="match-meta">' + (j.location || '地点不限') + ' | ' + (j.salary || '薪资面议') + '</div>' +
+                    '<div class="match-meta">匹配度：<span class="match-score">' + (j.match_score || 80) + '%</span> · ' + (j.match_reasons || []).join(' / ') + '</div>' +
+                    '</div>';
+            });
+            resultContainer.innerHTML = html;
+        } else if (mode === 'advisor') {
+            var resp = await fetch(apiUrls.advisor, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question: text })
+            });
+            var data = await resp.json();
+            if (!data.success) throw new Error(data.error || '获取建议失败');
+            resultContainer.innerHTML = '<div class="advisor-card">' + (data.answer || '').replace(/\n/g,'<br>') + '</div>';
+        } else if (mode === 'interview') {
+            var parts = text.split(/[，,|@]/).map(function(s) { return s.trim(); }).filter(Boolean);
+            var position = parts[0] || '';
+            var company = parts[1] || '';
+            if (!position) throw new Error('请至少输入岗位名称');
+            var resp = await fetch(apiUrls.interview, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ position: position, company: company })
+            });
+            var data = await resp.json();
+            if (!data.success) throw new Error(data.error || '生成失败');
+            var list = data.questions || [];
+            if (list.length === 0) { resultContainer.innerHTML = '<div class="text-muted">暂未生成问题</div>'; return; }
+            var html = '';
+            list.forEach(function(q) {
+                html += '<div class="question-item">' + q + '</div>';
+            });
+            resultContainer.innerHTML = html;
+        } else if (mode === 'chat') {
+            // 智能问答模式 - 显示用户问题
+            var userMsg = '<div class="chat-message user-message"><div class="message-content">' + text + '</div></div>';
+            resultContainer.innerHTML += userMsg;
+            
+            // 显示 AI 正在思考
+            var thinkingMsg = '<div class="chat-message ai-message" id="aiThinking"><div class="message-content"><i class="fas fa-circle-notch fa-spin me-2"></i>AI 正在思考...</div></div>';
+            resultContainer.innerHTML += thinkingMsg;
+            
+            // 调用通用问答 API
+            var resp = await fetch(apiUrls.chat, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question: text })
+            });
+            var data = await resp.json();
+            
+            // 移除思考提示
+            var thinkingEl = document.getElementById('aiThinking');
+            if (thinkingEl) thinkingEl.remove();
+            
+            if (!data.success) throw new Error(data.error || '获取回答失败');
+            
+            // 显示 AI 回答
+            var aiMsg = '<div class="chat-message ai-message"><div class="message-avatar"><i class="fas fa-robot"></i></div><div class="message-content">' + (data.answer || '').replace(/\n/g,'<br>') + '</div></div>';
+            resultContainer.innerHTML += aiMsg;
+            
+            // 清空输入框，准备下一轮对话
+            mainInput.value = '';
+            
+            // 滚动到底部
+            resultContainer.scrollTop = resultContainer.scrollHeight;
+        }
+    } catch (err) {
+        resultContainer.innerHTML = '<div class="text-danger">' + err.message + '</div>';
+    }
+}
+</script>
+
+<!-- 统一界面无需外部动画库，减少首屏加载时间 -->
+{% endblock %}

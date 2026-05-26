@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}简历优化 - AI助手{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- 页面标题 -->
+            <div class="text-center mb-5">
+                <h2 class="page-title">
+                    <i class="fas fa-file-alt me-2"></i>AI简历优化
+                </h2>
+                <p class="text-muted">上传或粘贴你的简历，AI将为你提供专业的优化建议</p>
+            </div>
+            
+            <!-- 输入区域 -->
+            <div class="card modern-card mb-4">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-edit me-2" style="color: #667eea;"></i>
+                        输入简历内容
+                    </h5>
+                    <textarea id="resumeInput" class="form-control" rows="12" 
+                              placeholder="请粘贴你的简历内容，或者描述你的教育背景、项目经验、技能特长等...
+
+示例：
+姓名：张三
+学校：东北大学
+专业：计算机科学与技术
+教育背景：...
+项目经验：...
+技能特长：..."></textarea>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <button id="optimizeBtn" class="btn btn-primary-gradient btn-lg">
+                            <i class="fas fa-magic me-2"></i>开始优化
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 加载动画 -->
+            <div id="loadingSection" class="text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted">AI正在分析你的简历...</p>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div id="resultSection" style="display: none;">
+                <!-- 评分卡片 -->
+                <div class="card modern-card mb-4">
+                    <div class="card-body p-4 text-center">
+                        <h5 class="mb-3">简历评分</h5>
+                        <div class="score-circle">
+                            <span id="scoreValue">0</span>
+                            <small>分</small>
+                        </div>
+                        <p class="text-muted mt-3">你的简历质量良好，还有提升空间</p>
+                    </div>
+                </div>
+                
+                <!-- 优化建议 -->
+                <div class="card modern-card">
+                    <div class="card-body p-4">
+                        <h5 class="mb-4">
+                            <i class="fas fa-lightbulb me-2" style="color: #667eea;"></i>
+                            优化建议
+                        </h5>
+                        <div id="suggestionsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .score-circle {
+        width: 150px;
+        height: 150px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .score-circle span {
+        font-size: 3rem;
+        font-weight: bold;
+    }
+    
+    .suggestion-item {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .suggestion-item h6 {
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .suggestion-item p {
+        color: #2d3748;
+        margin: 0;
+        line-height: 1.6;
+    }
+</style>
+
+<script>
+document.getElementById('optimizeBtn').addEventListener('click', function() {
+    const resumeText = document.getElementById('resumeInput').value.trim();
+    
+    if (!resumeText) {
+        alert('请输入简历内容');
+        return;
+    }
+    
+    // 显示加载动画
+    document.getElementById('loadingSection').style.display = 'block';
+    document.getElementById('resultSection').style.display = 'none';
+    
+    // 调用API
+    fetch('{{ url_for("ai.optimize_resume_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            resume_text: resumeText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // 隐藏加载动画
+        document.getElementById('loadingSection').style.display = 'none';
+        
+        if (data.success) {
+            // 显示结果
+            document.getElementById('resultSection').style.display = 'block';
+            
+            // 显示评分（动画效果）
+            animateScore(data.score);
+            
+            // 显示建议
+            const suggestionsList = document.getElementById('suggestionsList');
+            suggestionsList.innerHTML = '';
+            
+            data.suggestions.forEach(suggestion => {
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `
+                    <h6><i class="fas fa-check-circle me-2"></i>${suggestion.title}</h6>
+                    <p>${suggestion.content}</p>
+                `;
+                suggestionsList.appendChild(item);
+            });
+            
+            // 滚动到结果区域
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('优化失败：' + data.error);
+        }
+    })
+    .catch(error => {
+        document.getElementById('loadingSection').style.display = 'none';
+        alert('请求失败，请稍后重试');
+        console.error('Error:', error);
+    });
+});
+
+function animateScore(targetScore) {
+    const scoreElement = document.getElementById('scoreValue');
+    let currentScore = 0;
+    const increment = targetScore / 50;
+    
+    const timer = setInterval(() => {
+        currentScore += increment;
+        if (currentScore >= targetScore) {
+            currentScore = targetScore;
+            clearInterval(timer);
+        }
+        scoreElement.textContent = Math.round(currentScore);
+    }, 20);
+}
+</script>
+{% endblock %}

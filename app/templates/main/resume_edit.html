@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}简历编辑 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4">
+        <h2 class="page-title">
+            <i class="fas fa-file-alt me-2"></i>简历编辑
+        </h2>
+        <p class="text-muted">打造专业简历，让HR眼前一亮</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% set edu_parts = resume.education.split(' | ') if resume and resume.education else [] %}
+            {% set edu_range = edu_parts[3] if edu_parts|length > 3 else '' %}
+            {% set edu_start = edu_range.split(' ~ ')[0] if ' ~ ' in edu_range else edu_range %}
+            {% set edu_end = edu_range.split(' ~ ')[1] if ' ~ ' in edu_range else '' %}
+
+            {% set exp_parts = resume.experience.split(' | ') if resume and resume.experience else [] %}
+            {% set exp_range = exp_parts[2] if exp_parts|length > 2 else '' %}
+            {% set exp_start = exp_range.split(' ~ ')[0] if ' ~ ' in exp_range else exp_range %}
+            {% set exp_end = exp_range.split(' ~ ')[1] if ' ~ ' in exp_range else '' %}
+
+            {% set proj_parts = resume.projects.split(' | ') if resume and resume.projects else [] %}
+
+            <form id="resumeForm" method="POST">
+                <!-- 基本信息 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-user me-2"></i>基本信息
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">姓名</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ (resume.full_name if resume else current_user.real_name) or current_user.username }}" placeholder="请输入姓名">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ resume.phone if resume else '' }}" placeholder="请输入手机号">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" name="email" class="form-control" value="{{ resume.email if resume else current_user.email }}" placeholder="请输入邮箱">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">求职意向</label>
+                            <input type="text" name="intention" class="form-control" value="{{ resume.intention if resume else '' }}" placeholder="如：前端开发工程师">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 教育经历 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-graduation-cap me-2"></i>教育经历
+                    </h5>
+                    <div class="education-item">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">学校名称</label>
+                                <input type="text" name="school" class="form-control" value="{{ edu_parts[0] if edu_parts|length > 0 else '东北大学' }}" placeholder="请输入学校">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">专业</label>
+                                <input type="text" name="major" class="form-control" value="{{ edu_parts[1] if edu_parts|length > 1 else current_user.major or '' }}" placeholder="请输入专业">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">学历</label>
+                                <select class="form-select" name="degree">
+                                    {% set degree_val = edu_parts[2] if edu_parts|length > 2 else '' %}
+                                    <option value="本科" {% if degree_val == '本科' %}selected{% endif %}>本科</option>
+                                    <option value="硕士" {% if degree_val == '硕士' %}selected{% endif %}>硕士</option>
+                                    <option value="博士" {% if degree_val == '博士' %}selected{% endif %}>博士</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">入学时间</label>
+                                <input type="month" name="edu_start" class="form-control" value="{{ edu_start }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">毕业时间</label>
+                                <input type="month" name="edu_end" class="form-control" value="{{ edu_end }}">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2">
+                        <i class="fas fa-plus me-1"></i>添加教育经历
+                    </button>
+                </div>
+
+                <!-- 工作/实习经历 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-briefcase me-2"></i>工作/实习经历
+                    </h5>
+                    <div class="work-item">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">公司名称</label>
+                                <input type="text" name="company" class="form-control" value="{{ exp_parts[0] if exp_parts|length > 0 else '' }}" placeholder="请输入公司名称">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">职位</label>
+                                <input type="text" name="position" class="form-control" value="{{ exp_parts[1] if exp_parts|length > 1 else '' }}" placeholder="请输入职位">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">开始时间</label>
+                                <input type="month" name="work_start" class="form-control" value="{{ exp_start }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">结束时间</label>
+                                <input type="month" name="work_end" class="form-control" value="{{ exp_end }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">工作描述</label>
+                                <textarea class="form-control" name="work_desc" rows="3" placeholder="描述你的工作内容和成就...">{{ exp_parts[3] if exp_parts|length > 3 else '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2">
+                        <i class="fas fa-plus me-1"></i>添加工作经历
+                    </button>
+                </div>
+
+                <!-- 项目经验 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-project-diagram me-2"></i>项目经验
+                    </h5>
+                    <div class="project-item">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">项目名称</label>
+                                <input type="text" name="project_name" class="form-control" value="{{ proj_parts[0] if proj_parts|length > 0 else '' }}" placeholder="请输入项目名称">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">角色</label>
+                                <input type="text" name="project_role" class="form-control" value="{{ proj_parts[1] if proj_parts|length > 1 else '' }}" placeholder="如：项目负责人">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">项目描述</label>
+                                <textarea class="form-control" name="project_desc" rows="3" placeholder="描述项目内容、你的职责和成果...">{{ proj_parts[2] if proj_parts|length > 2 else '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2">
+                        <i class="fas fa-plus me-1"></i>添加项目经验
+                    </button>
+                </div>
+
+                <!-- 技能特长 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-tools me-2"></i>技能特长
+                    </h5>
+                    <textarea class="form-control" name="skills" rows="4" placeholder="例如：
+• 编程语言：Python, JavaScript, Java
+• 框架：Flask, Vue.js, React
+• 数据库：MySQL, MongoDB
+• 其他：Git, Docker, Linux">{{ resume.skills if resume else '' }}</textarea>
+                </div>
+
+                <!-- 自我评价 -->
+                <div class="resume-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-comment-alt me-2"></i>自我评价
+                    </h5>
+                    <textarea class="form-control" name="summary" rows="4" placeholder="简要描述你的优势、性格特点和职业目标...">{{ resume.summary if resume else '' }}</textarea>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary-gradient">
+                        <i class="fas fa-save me-2"></i>保存简历
+                    </button>
+                    <button type="button" class="btn btn-outline-primary">
+                        <i class="fas fa-eye me-2"></i>预览简历
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary">
+                        <i class="fas fa-download me-2"></i>导出PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 右侧提示 -->
+        <div class="col-lg-4">
+            <div class="tips-card">
+                <h5><i class="fas fa-lightbulb me-2"></i>简历小贴士</h5>
+                <ul>
+                    <li>简历控制在1-2页以内</li>
+                    <li>使用数据量化你的成就</li>
+                    <li>针对不同岗位调整简历内容</li>
+                    <li>检查拼写和语法错误</li>
+                    <li>使用专业的邮箱地址</li>
+                </ul>
+            </div>
+            
+            <div class="ai-tips-card mt-3">
+                <h5><i class="fas fa-robot me-2"></i>AI优化建议</h5>
+                <p>使用AI助手自动优化你的简历，让它更专业、更有吸引力！</p>
+                <a href="{{ url_for('ai.index') }}" class="btn btn-primary-gradient btn-sm">
+                    立即优化
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .resume-section {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+    }
+    
+    .section-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .tips-card, .ai-tips-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+    }
+    
+    .tips-card h5, .ai-tips-card h5 {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+    
+    .tips-card ul {
+        padding-left: 20px;
+        margin: 0;
+    }
+    
+    .tips-card li {
+        margin-bottom: 10px;
+        color: #4a5568;
+    }
+    
+    .ai-tips-card {
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+    }
+    
+    .ai-tips-card p {
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+</style>
+
+{% endblock %}

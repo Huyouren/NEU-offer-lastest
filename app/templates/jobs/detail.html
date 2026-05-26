@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-3">{{ job.title }}</h2>
+                    <h4 class="text-muted mb-4">{{ job.company_name }}</h4>
+                    
+                    <div class="mb-4">
+                        <span class="badge bg-primary me-2">
+                            {% if job.job_type == 'internship' %}实习
+                            {% elif job.job_type == 'fulltime' %}全职
+                            {% else %}**###**{% endif %}
+                        </span>
+                        <span class="badge bg-secondary me-2">{{ job.location }}</span>
+                        <span class="badge bg-success">💰 {{ job.salary_range or '面议' }}</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="mb-3">岗位描述</h5>
+                    <p style="white-space: pre-line;">{{ job.description }}</p>
+                    
+                    <hr>
+                    
+                    <h5 class="mb-3">岗位要求</h5>
+                    <p style="white-space: pre-line;">{{ job.requirements or '暂无具体要求' }}</p>
+                    
+                    <hr>
+                    
+                    <p class="text-muted">
+                        <small>发布时间：{{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</small><br>
+                        <small>截止时间：{{ job.deadline.strftime('%Y-%m-%d') if job.deadline else '长期有效' }}</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-body">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'student' %}
+                            <a href="{{ url_for('applications.apply', job_id=job.id) }}" 
+                               class="btn btn-primary w-100 mb-2">立即申请</a>
+                        {% elif current_user.id == job.poster_id or current_user.role == 'admin' %}
+                            <a href="{{ url_for('jobs.edit', job_id=job.id) }}" 
+                               class="btn btn-warning w-100 mb-2">编辑岗位</a>
+                            <a href="{{ url_for('applications.manage', job_id=job.id) }}" 
+                               class="btn btn-info w-100 mb-2">查看申请</a>
+                            <form method="POST" action="{{ url_for('jobs.delete', job_id=job.id) }}" 
+                                  onsubmit="return confirm('确定要删除这个岗位吗？');">
+                                <button type="submit" class="btn btn-danger w-100">删除岗位</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100">登录后申请</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}帮助中心 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="page-title mb-3">
+            <i class="fas fa-question-circle me-2"></i>帮助中心
+        </h1>
+        <p class="lead text-muted">常见问题解答</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="accordion" id="faqAccordion">
+                <!-- FAQ 1 -->
+                <div class="accordion-item modern-card mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            <i class="fas fa-user-plus me-2"></i>
+                            如何注册账号？
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>1. 点击页面右上角的"注册"按钮</p>
+                            <p>2. 选择账号类型（学生/企业）</p>
+                            <p>3. 填写注册信息</p>
+                            <p>4. 验证邮箱并完成注册</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="accordion-item modern-card mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            <i class="fas fa-search me-2"></i>
+                            如何搜索岗位？
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>您可以通过以下方式搜索岗位：</p>
+                            <ul>
+                                <li>在首页搜索框输入关键词</li>
+                                <li>使用筛选条件（岗位类型、地点、薪资等）</li>
+                                <li>浏览"最新岗位"和"热门岗位"推荐</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="accordion-item modern-card mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            如何投递简历？
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>1. 找到心仪的岗位</p>
+                            <p>2. 点击"查看详情"进入岗位页面</p>
+                            <p>3. 点击"立即申请"按钮</p>
+                            <p>4. 填写求职信（可选）</p>
+                            <p>5. 确认投递</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="accordion-item modern-card mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            <i class="fas fa-robot me-2"></i>
+                            AI助手有哪些功能？
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>AI助手提供以下功能：</p>
+                            <ul>
+                                <li><strong>简历优化</strong>：分析简历并提供改进建议</li>
+                                <li><strong>岗位匹配</strong>：根据个人背景推荐适合的岗位</li>
+                                <li><strong>职业规划</strong>：提供职业发展建议</li>
+                                <li><strong>面试辅导</strong>：模拟面试问题和答题技巧</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="accordion-item modern-card mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            如何保护个人隐私？
+                        </button>
+                    </h2>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>我们非常重视用户隐私保护：</p>
+                            <ul>
+                                <li>所有个人信息加密存储</li>
+                                <li>简历仅对投递的企业可见</li>
+                                <li>您可以随时修改隐私设置</li>
+                                <li>我们不会向第三方泄露您的信息</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <p class="text-muted mb-3">没有找到答案？</p>
+                <a href="{{ url_for('main.contact') }}" class="btn btn-primary-gradient">
+                    <i class="fas fa-envelope me-2"></i>联系我们
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .accordion-button {
+        font-weight: 600;
+        color: #2d3748;
+        background: white;
+        border: none;
+        padding: 20px;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .accordion-button:focus {
+        box-shadow: none;
+    }
+    
+    .accordion-body {
+        padding: 20px;
+        color: #4a5568;
+        line-height: 1.8;
+    }
+    
+    .accordion-body ul {
+        margin-left: 20px;
+    }
+</style>
+{% endblock %}

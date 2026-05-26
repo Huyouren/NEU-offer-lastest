@@ -1,0 +1,36 @@
+<header class="topbar">
+  <a class="brand" routerLink="/dashboard">
+    <span class="brand-mark">N</span>
+    <span>
+      <strong>NeuOffer</strong>
+      <small>东北大学就业服务平台</small>
+    </span>
+  </a>
+
+  <nav class="nav-links">
+    <a routerLink="/dashboard" routerLinkActive="active">仪表盘</a>
+    <a routerLink="/jobs" routerLinkActive="active">岗位</a>
+    <a routerLink="/posts" routerLinkActive="active">解忧小铺</a>
+    <a routerLink="/alumni" routerLinkActive="active">学长去向</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/my-work" routerLinkActive="active">我的</a>
+    }
+    @if (auth.hasRole('admin')) {
+      <a routerLink="/alumni/manage" routerLinkActive="active">学长管理</a>
+    }
+  </nav>
+
+  <div class="account">
+    @if (auth.user(); as user) {
+      <span class="user-chip">{{ user.username }} · {{ roleName(user.role) }}</span>
+      <button class="btn btn-ghost" type="button" (click)="auth.logout()">退出</button>
+    } @else {
+      <a class="btn btn-ghost" routerLink="/login">登录</a>
+      <a class="btn btn-primary" routerLink="/register">注册</a>
+    }
+  </div>
+</header>
+
+<main class="app-shell">
+  <router-outlet />
+</main>

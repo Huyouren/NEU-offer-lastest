@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local secrets and databases
+.env
+instance/*.db
+*.sqlite
+*.sqlite3
+
+# Flask / local logs
+flask-smoke*.log
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.vscode/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Local rollback backups
+backups/
+
+# Course handout kept locally
+2026年《商务网站开发与管理》课程作业任务书.docx

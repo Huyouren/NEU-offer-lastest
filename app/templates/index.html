@@ -1,0 +1,627 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- 主内容区 -->
+        <div class="col-lg-9">
+            <!-- Hero区域 -->
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1 class="hero-title" data-aos="fade-up">
+                        🎓 找工作，上 NeuOffer
+                    </h1>
+                    <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+                        东北大学专属求职平台 | 连接学生与优质企业 | AI智能求职助手
+                    </p>
+                    <div class="hero-buttons" data-aos="fade-up" data-aos-delay="200">
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('jobs.job_list') }}" class="btn btn-primary-gradient btn-lg">
+                                <i class="fas fa-search me-2"></i>浏览岗位
+                            </a>
+                            <a href="{{ url_for('ai.index') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-robot me-2"></i>AI助手
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary-gradient btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>立即注册
+                            </a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>登录
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能特色 -->
+            <div class="features-section py-5">
+                <div class="text-center mb-5" data-aos="fade-up">
+                    <h2 class="section-title">✨ 平台特色</h2>
+                    <p class="text-muted">全方位助力你的求职之路</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h5>优质岗位</h5>
+                            <p>精选校园招聘岗位，实习全职应有尽有</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h5>AI助手</h5>
+                            <p>简历优化、岗位匹配、面试辅导智能化</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h5>学长经验</h5>
+                            <p>真实就业数据，学长学姐经验分享</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="400">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h5>进度跟踪</h5>
+                            <p>投递状态实时更新，求职进度一目了然</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最新岗位（可点击进入岗位列表） -->
+            <div class="jobs-section py-5">
+                <div class="jobs-cta" role="button" onclick="window.location.href='{{ url_for('jobs.job_list') }}'">
+                    <div>
+                        <div class="cta-title">🔥 最新岗位</div>
+                        <div class="cta-sub">点击即可进入岗位浏览页，快速查看最新发布</div>
+                    </div>
+                    <div class="cta-action">浏览岗位 <i class="fas fa-arrow-right ms-2"></i></div>
+                </div>
+
+                <div class="row">
+                    {% if jobs %}
+                        {% for job in jobs[:6] %}
+                        <div class="col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 50 }}">
+                            <div class="job-card modern-card h-100">
+                                <div class="card-body position-relative">
+                                    <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}" class="stretched-link"></a>
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="job-title mb-0">{{ job.title }}</h5>
+                                        <span class="badge bg-primary-gradient">{{ job.job_type }}</span>
+                                    </div>
+                                    
+                                    <div class="company-info mb-3">
+                                        <i class="fas fa-building me-2 text-primary"></i>
+                                        <span class="fw-bold">{{ job.company_name }}</span>
+                                    </div>
+                                    
+                                    <div class="job-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            {{ job.location }}
+                                        </span>
+                                        {% if job.salary_range %}
+                                        <span class="meta-item">
+                                            <i class="fas fa-yen-sign me-1"></i>
+                                            {{ job.salary_range }}
+                                        </span>
+                                        {% endif %}
+                                        <span class="meta-item text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ job.created_at.strftime('%Y-%m-%d') }}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="job-description mt-3">
+                                        {{ job.description[:100] }}...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                            <h4>暂无岗位</h4>
+                            <p class="text-muted">敬请期待更多优质岗位</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-3">
+            <div class="sidebar-sticky">
+                <!-- 热门企业 -->
+                <div class="sidebar-card hot-companies-card mb-3">
+                    <div class="card-header-sidebar">
+                        <i class="fas fa-fire me-2"></i>热门企业
+                    </div>
+                    <div class="card-body-sidebar p-0">
+                        <div class="company-item">
+                            <div class="company-logo">🏢</div>
+                            <div class="company-info">
+                                <div class="company-name">字节跳动</div>
+                                <small class="text-muted">25个在招岗位</small>
+                            </div>
+                        </div>
+                        <div class="company-item">
+                            <div class="company-logo">🏢</div>
+                            <div class="company-info">
+                                <div class="company-name">腾讯</div>
+                                <small class="text-muted">18个在招岗位</small>
+                            </div>
+                        </div>
+                        <div class="company-item">
+                            <div class="company-logo">🏢</div>
+                            <div class="company-info">
+                                <div class="company-name">阿里巴巴</div>
+                                <small class="text-muted">32个在招岗位</small>
+                            </div>
+                        </div>
+                        <div class="company-item border-0">
+                            <div class="company-logo">🏢</div>
+                            <div class="company-info">
+                                <div class="company-name">华为</div>
+                                <small class="text-muted">28个在招岗位</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 求职日历 -->
+                <div class="sidebar-card calendar-card mb-3">
+                    <div class="card-header-sidebar">
+                        <i class="fas fa-calendar-alt me-2"></i>求职日历
+                    </div>
+                    <div class="card-body-sidebar">
+                        <div class="calendar-event">
+                            <div class="event-date">
+                                <div class="date-day">15</div>
+                                <div class="date-month">1月</div>
+                            </div>
+                            <div class="event-info">
+                                <div class="event-title">春季校招启动</div>
+                                <small class="text-muted">各大企业开放申请</small>
+                            </div>
+                        </div>
+                        <div class="calendar-event">
+                            <div class="event-date">
+                                <div class="date-day">20</div>
+                                <div class="date-month">1月</div>
+                            </div>
+                            <div class="event-info">
+                                <div class="event-title">简历优化讲座</div>
+                                <small class="text-muted">线上直播</small>
+                            </div>
+                        </div>
+                        <div class="calendar-event mb-0">
+                            <div class="event-date">
+                                <div class="date-day">25</div>
+                                <div class="date-month">1月</div>
+                            </div>
+                            <div class="event-info">
+                                <div class="event-title">面试技巧分享</div>
+                                <small class="text-muted">嘉宾：BAT面试官</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 每日一言 -->
+                <div class="sidebar-card quote-card">
+                    <div class="card-header-sidebar">
+                        <i class="fas fa-quote-left me-2"></i>每日一言
+                    </div>
+                    <div class="card-body-sidebar">
+                        <div class="quote-content">
+                            <p class="quote-text">"选择比努力更重要，找准方向才能事半功倍。"</p>
+                            <div class="quote-author">— 某互联网大厂HR</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hero区域 */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 80px 0;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 0 20px;
+    }
+    
+    .hero-title {
+        color: white;
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+    
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+    
+    .hero-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-outline-light {
+        border: 2px solid white;
+        color: white;
+    }
+    
+    .btn-outline-light:hover {
+        background: white;
+        color: #667eea;
+    }
+    
+    /* 功能特色 */
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        text-align: center;
+        transition: all 0.3s;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.2);
+    }
+    
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+    }
+    
+    .feature-card h5 {
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+    
+    .feature-card p {
+        color: #718096;
+        margin: 0;
+    }
+    
+    /* 岗位卡片 */
+    .job-card {
+        transition: all 0.3s;
+    }
+    
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.15) !important;
+    }
+    
+    .job-title a:hover {
+        color: #667eea !important;
+    }
+
+    .jobs-cta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #ebf4ff 0%, #e9d8fd 100%);
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .jobs-cta:hover {
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .cta-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .cta-sub {
+        color: #4a5568;
+        margin-top: 4px;
+    }
+
+    .cta-action {
+        color: #5a67d8;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .stretched-link {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+    
+    .company-info {
+        color: #2d3748;
+    }
+    
+    .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 0.9rem;
+    }
+    
+    .meta-item {
+        color: #718096;
+    }
+    
+    .job-description {
+        color: #4a5568;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+    
+    /* ============ 侧边栏样式 ============ */
+    .sidebar-sticky {
+        position: sticky;
+        top: 80px;
+    }
+    
+    .sidebar-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+    }
+    
+    .sidebar-card:hover {
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+    }
+    
+    .card-header-sidebar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .card-body-sidebar {
+        padding: 20px;
+    }
+    
+    /* 快速链接 */
+    .quick-link-btn {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #2d3748;
+        margin-bottom: 12px;
+        transition: all 0.3s;
+    }
+    
+    .quick-link-btn:last-child {
+        margin-bottom: 0;
+    }
+    
+    .quick-link-btn:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: translateX(5px);
+    }
+    
+    .quick-link-btn i {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .link-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+    
+    /* 平台数据 */
+    .stat-box {
+        text-align: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 15px;
+    }
+    
+    .stat-box:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    /* 热门企业 */
+    .company-item {
+        padding: 15px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: background 0.2s;
+    }
+    
+    .company-item:hover {
+        background: #f8f9fa;
+    }
+    
+    .company-logo {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+    
+    .company-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 2px;
+    }
+    
+    /* 求职日历 */
+    .calendar-event {
+        display: flex;
+        gap: 15px;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .calendar-event:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .event-date {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        width: 60px;
+    }
+    
+    .date-day {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    
+    .date-month {
+        font-size: 0.85rem;
+    }
+    
+    .event-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 4px;
+    }
+    
+    /* 每日一言 */
+    .quote-content {
+        text-align: center;
+    }
+    
+    .quote-text {
+        font-size: 1.1rem;
+        font-style: italic;
+        color: #2d3748;
+        line-height: 1.8;
+        margin-bottom: 15px;
+    }
+    
+    .quote-author {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 992px) {
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+            margin-top: 30px;
+        }
+        
+        .hero-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<!-- AOS动画 -->
+<link href="https://cdn.bootcdn.net/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.bootcdn.net/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 600,
+        once: true
+    });
+</script>
+{% endblock %}

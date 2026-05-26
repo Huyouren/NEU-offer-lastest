@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}数据看板 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">数据看板</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 class="text-primary">{{ total_users }}</h2>
+                    <p class="card-text">注册用户</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 class="text-success">{{ total_jobs }}</h2>
+                    <p class="card-text">总岗位数</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 class="text-warning">{{ active_jobs }}</h2>
+                    <p class="card-text">招聘中岗位</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 class="text-info">{{ total_applications }}</h2>
+                    <p class="card-text">总投递数</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-success">
+        <h5>📊 平台运行正常</h5>
+        <p>更多数据可视化功能正在开发中...</p>
+    </div>
+</div>
+{% endblock %}

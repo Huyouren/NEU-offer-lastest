@@ -1,0 +1,1363 @@
+{% extends "base.html" %}
+
+{% block title %}VIP通道 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- 页面头部 -->
+    <div class="page-header mb-5">
+        <div class="text-center">
+            <h1 class="page-title">
+                <i class="fas fa-crown me-2" style="color: gold;"></i>VIP尊享通道
+            </h1>
+            <p class="page-subtitle">开启职业发展快车道，获取专属求职资源</p>
+        </div>
+    </div>
+
+    <!-- VIP会员等级 -->
+    <div class="vip-levels-section mb-5">
+        <h3 class="section-title text-center mb-4">
+            <i class="fas fa-gem me-2"></i>选择您的会员等级
+        </h3>
+        <div class="row g-4 justify-content-center align-items-stretch">
+            <!-- 银卡会员 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vip-card silver h-100 d-flex flex-column">
+                    <div class="vip-badge">银卡会员</div>
+                    <div class="vip-price">
+                        <span class="price">¥199</span>
+                        <span class="period">/月</span>
+                    </div>
+                    <p class="vip-desc">适合刚开始求职的同学</p>
+                    <ul class="vip-features flex-grow-1">
+                        <li><i class="fas fa-check"></i>行业专项课程（基础）</li>
+                        <li><i class="fas fa-check"></i>校内直推机会</li>
+                        <li><i class="fas fa-check"></i>简历优先曝光</li>
+                        <li><i class="fas fa-check"></i>求职资料包</li>
+                        <li class="disabled"><i class="fas fa-times"></i>企业直推通道</li>
+                        <li class="disabled"><i class="fas fa-times"></i>名企优先通道</li>
+                        <li class="disabled"><i class="fas fa-times"></i>专家一对一辅导</li>
+                        <li class="disabled"><i class="fas fa-times"></i>精英社群</li>
+                    </ul>
+                    <button onclick="purchaseService('银卡会员月卡', 199, 'vip_silver')" class="btn btn-outline-primary w-100 mt-auto">立即开通</button>
+                </div>
+            </div>
+
+            <!-- 金卡会员 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vip-card gold h-100 d-flex flex-column">
+                    <div class="popular-tag">🔥 最受欢迎</div>
+                    <div class="vip-badge">金卡会员</div>
+                    <div class="vip-price">
+                        <span class="price">¥499</span>
+                        <span class="period">/月</span>
+                    </div>
+                    <p class="vip-desc">全方位提升求职竞争力</p>
+                    <ul class="vip-features flex-grow-1">
+                        <li><i class="fas fa-check"></i>行业专项课程（全部）</li>
+                        <li><i class="fas fa-check"></i>校内直推机会</li>
+                        <li><i class="fas fa-check"></i>企业直推通道</li>
+                        <li><i class="fas fa-check"></i>简历置顶曝光</li>
+                        <li><i class="fas fa-check"></i>名企优先通道</li>
+                        <li><i class="fas fa-check"></i>求职资料包Pro</li>
+                        <li class="disabled"><i class="fas fa-times"></i>专家一对一辅导</li>
+                        <li class="disabled"><i class="fas fa-times"></i>精英社群</li>
+                    </ul>
+                    <button onclick="purchaseService('金卡会员月卡', 499, 'vip_gold')" class="btn btn-primary-gradient w-100 mt-auto">立即开通</button>
+                </div>
+            </div>
+
+            <!-- 钻石会员 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vip-card diamond h-100 d-flex flex-column">
+                    <div class="vip-badge">钻石会员</div>
+                    <div class="vip-price">
+                        <span class="price">¥999</span>
+                        <span class="period">/月</span>
+                    </div>
+                    <p class="vip-desc">尊享全部特权与专属服务</p>
+                    <ul class="vip-features flex-grow-1">
+                        <li><i class="fas fa-check"></i>行业专项课程（全部+直播）</li>
+                        <li><i class="fas fa-check"></i>校内直推VIP通道</li>
+                        <li><i class="fas fa-check"></i>企业直推绿色通道</li>
+                        <li><i class="fas fa-check"></i>名企优先内推</li>
+                        <li><i class="fas fa-check"></i>行业专家一对一辅导</li>
+                        <li><i class="fas fa-check"></i>简历首页置顶曝光</li>
+                        <li><i class="fas fa-check"></i>加入行业精英社群</li>
+                        <li><i class="fas fa-check"></i>专属求职管家服务</li>
+                    </ul>
+                    <button onclick="purchaseService('钻石会员月卡', 999, 'vip_diamond')" class="btn btn-warning-gradient w-100 mt-auto">立即开通</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心服务详解 -->
+    <div class="services-detail-section mb-5">
+        <h3 class="section-title text-center mb-4">
+            <i class="fas fa-star me-2"></i>VIP核心服务详解
+        </h3>
+        
+        <div class="row g-4">
+            <!-- 行业专项课程 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>行业专项课程</h4>
+                            <span class="service-tag">系统学习</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">由一线大厂面试官和行业专家打造的求职课程体系，覆盖IT、金融、咨询、快消等热门行业。</p>
+                    <ul class="service-highlights">
+                        <li><strong>技术类：</strong>算法面试突击、系统设计、项目实战</li>
+                        <li><strong>产品类：</strong>产品思维、需求分析、PRD撰写</li>
+                        <li><strong>运营类：</strong>数据分析、用户增长、活动策划</li>
+                        <li><strong>金融类：</strong>行业分析、估值建模、案例实战</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('行业专项课程-基础版', 199, 'course_basic')">
+                            <span class="label">基础版</span>
+                            <span class="price">¥199/月</span>
+                            <span class="desc">20+精品课程</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('行业专项课程-完整版', 499, 'course_full')">
+                            <span class="label">完整版</span>
+                            <span class="price">¥499/月</span>
+                            <span class="desc">100+课程+直播答疑</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 校内直推 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>校内直推</h4>
+                            <span class="service-tag hot">校招必备</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">与各大高校就业指导中心、校友会深度合作，为在校生提供独家校招直推机会。</p>
+                    <ul class="service-highlights">
+                        <li><strong>校招专场：</strong>独家校招信息提前获取</li>
+                        <li><strong>校友内推：</strong>学长学姐一对一推荐</li>
+                        <li><strong>校企合作：</strong>定向培养、实习转正</li>
+                        <li><strong>导师推荐：</strong>教授推荐信辅导</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('校内直推-标准版', 199, 'campus_std')">
+                            <span class="label">标准版</span>
+                            <span class="price">¥199/月</span>
+                            <span class="desc">校招信息+校友推荐</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('校内直推-VIP版', 399, 'campus_vip')">
+                            <span class="label">VIP版</span>
+                            <span class="price">¥399/月</span>
+                            <span class="desc">全部服务+优先匹配</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 企业直推 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>企业直推</h4>
+                            <span class="service-tag">高效对接</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">绕过海投，直达HR。与500+企业HR建立合作，简历直达招聘负责人。</p>
+                    <ul class="service-highlights">
+                        <li><strong>简历直投：</strong>简历直达HR，48小时内反馈</li>
+                        <li><strong>快速响应：</strong>跳过初筛，直接进入面试流程</li>
+                        <li><strong>专属通道：</strong>企业HR优先处理VIP用户</li>
+                        <li><strong>投递保障：</strong>未回复全额退款</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('企业直推-单次', 99, 'enterprise_once')">
+                            <span class="label">单次</span>
+                            <span class="price">¥99/次</span>
+                            <span class="desc">单家企业直推</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('企业直推-包月', 499, 'enterprise_month')">
+                            <span class="label">包月</span>
+                            <span class="price">¥499/月</span>
+                            <span class="desc">无限次直推</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 名企优先通道 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card featured">
+                    <div class="featured-tag">🏆 明星服务</div>
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>名企优先通道</h4>
+                            <span class="service-tag premium">大厂直通</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">BAT、字节、美团、京东等一线大厂内推资格，由在职员工亲自推荐。</p>
+                    <ul class="service-highlights">
+                        <li><strong>内推直通：</strong>在职员工实名推荐，简历必过筛</li>
+                        <li><strong>优先面试：</strong>比普通投递提前1-2周</li>
+                        <li><strong>面试指导：</strong>获得内部面经和面试建议</li>
+                        <li><strong>进度跟踪：</strong>全程跟踪面试进度</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('名企优先通道-单次内推', 299, 'top_company_once')">
+                            <span class="label">单次内推</span>
+                            <span class="price">¥299/次</span>
+                            <span class="desc">单家名企内推</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('名企优先通道-尊享版', 999, 'top_company_vip')">
+                            <span class="label">尊享版</span>
+                            <span class="price">¥999/月</span>
+                            <span class="desc">无限名企+专属顾问</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 行业专家一对一辅导 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>行业专家一对一辅导</h4>
+                            <span class="service-tag">私人定制</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">来自BAT、投行、咨询公司的资深专家，针对你的情况提供个性化辅导。</p>
+                    <ul class="service-highlights">
+                        <li><strong>简历诊断：</strong>逐条优化，突出亮点</li>
+                        <li><strong>模拟面试：</strong>真实场景1v1模拟</li>
+                        <li><strong>职业规划：</strong>制定3-5年发展路径</li>
+                        <li><strong>Offer谈判：</strong>薪资待遇谈判技巧</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('专家一对一辅导-单次咨询', 399, 'expert_once')">
+                            <span class="label">单次咨询</span>
+                            <span class="price">¥399/小时</span>
+                            <span class="desc">1小时深度咨询</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('专家一对一辅导-全程陪跑', 2999, 'expert_quarter')">
+                            <span class="label">全程陪跑</span>
+                            <span class="price">¥2999/季</span>
+                            <span class="desc">3个月全程辅导</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 优先曝光给企业 -->
+            <div class="col-lg-6">
+                <div class="service-detail-card">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div class="service-title-area">
+                            <h4>优先曝光给企业</h4>
+                            <span class="service-tag">被动求职</span>
+                        </div>
+                    </div>
+                    <p class="service-intro">让企业主动找到你！VIP用户简历优先展示给HR，坐等面试邀请。</p>
+                    <ul class="service-highlights">
+                        <li><strong>首页推荐：</strong>人才库首页展示</li>
+                        <li><strong>智能匹配：</strong>AI算法匹配最佳岗位</li>
+                        <li><strong>主动邀约：</strong>HR主动发起面试邀请</li>
+                        <li><strong>曝光报告：</strong>查看简历被浏览次数</li>
+                    </ul>
+                    <div class="service-pricing">
+                        <div class="price-item clickable" onclick="purchaseService('优先曝光-标准曝光', 99, 'exposure_std')">
+                            <span class="label">标准曝光</span>
+                            <span class="price">¥99/周</span>
+                            <span class="desc">人才库优先展示</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                        <div class="price-item clickable" onclick="purchaseService('优先曝光-置顶曝光', 299, 'exposure_top')">
+                            <span class="label">置顶曝光</span>
+                            <span class="price">¥299/周</span>
+                            <span class="desc">首页置顶+专属标签</span>
+                            <span class="buy-hint">点击购买</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 行业精英社群 -->
+    <div class="community-section mb-5">
+        <div class="community-card">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="community-content">
+                        <div class="community-badge">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>加入行业精英社群</h3>
+                        <p class="community-desc">与行业大牛、名企员工、资深HR零距离交流，获取一手求职情报。</p>
+                        <ul class="community-benefits">
+                            <li><i class="fas fa-check-circle"></i>内推信息实时共享</li>
+                            <li><i class="fas fa-check-circle"></i>行业大牛定期分享</li>
+                            <li><i class="fas fa-check-circle"></i>面经/薪资情报交流</li>
+                            <li><i class="fas fa-check-circle"></i>专属线下活动邀请</li>
+                            <li><i class="fas fa-check-circle"></i>职业发展人脉积累</li>
+                        </ul>
+                        <div class="community-price">
+                            <span class="current-price">¥199/年</span>
+                            <span class="original-price">¥599/年</span>
+                            <span class="discount-tag">限时3.3折</span>
+                        </div>
+                        <button onclick="purchaseService('行业精英社群年卡', 199, 'community_year')" class="btn btn-light btn-lg mt-3">
+                            <i class="fas fa-user-plus me-2"></i>立即加入
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="community-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">10,000+</div>
+                            <div class="stat-label">社群成员</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">名企员工</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">200+</div>
+                            <div class="stat-label">行业大牛</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">98%</div>
+                            <div class="stat-label">好评率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 套餐对比表 -->
+    <div class="comparison-section mb-5">
+        <h3 class="section-title text-center mb-4">
+            <i class="fas fa-table me-2"></i>会员权益对比
+        </h3>
+        <div class="table-responsive">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>服务项目</th>
+                        <th>银卡会员<br><small>¥199/月</small></th>
+                        <th class="highlight">金卡会员<br><small>¥499/月</small></th>
+                        <th>钻石会员<br><small>¥999/月</small></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>行业专项课程</td>
+                        <td>基础课程20+</td>
+                        <td class="highlight">全部课程100+</td>
+                        <td>全部+直播答疑</td>
+                    </tr>
+                    <tr>
+                        <td>校内直推</td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td class="highlight"><i class="fas fa-check text-success"></i></td>
+                        <td>VIP优先通道</td>
+                    </tr>
+                    <tr>
+                        <td>企业直推</td>
+                        <td><i class="fas fa-times text-muted"></i></td>
+                        <td class="highlight">5次/月</td>
+                        <td>无限次</td>
+                    </tr>
+                    <tr>
+                        <td>名企优先通道</td>
+                        <td><i class="fas fa-times text-muted"></i></td>
+                        <td class="highlight">3次/月</td>
+                        <td>无限次+专属顾问</td>
+                    </tr>
+                    <tr>
+                        <td>专家一对一辅导</td>
+                        <td><i class="fas fa-times text-muted"></i></td>
+                        <td class="highlight"><i class="fas fa-times text-muted"></i></td>
+                        <td>2小时/月</td>
+                    </tr>
+                    <tr>
+                        <td>简历曝光</td>
+                        <td>优先展示</td>
+                        <td class="highlight">置顶展示</td>
+                        <td>首页置顶+专属标签</td>
+                    </tr>
+                    <tr>
+                        <td>精英社群</td>
+                        <td><i class="fas fa-times text-muted"></i></td>
+                        <td class="highlight"><i class="fas fa-times text-muted"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td>专属客服</td>
+                        <td>工作日响应</td>
+                        <td class="highlight">24小时响应</td>
+                        <td>专属1v1管家</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 用户评价 -->
+    <div class="testimonials-section mb-5">
+        <h3 class="section-title text-center mb-4">
+            <i class="fas fa-quote-left me-2"></i>学员成功案例
+        </h3>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-header">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <h5>张同学</h5>
+                            <span>某985高校·计算机专业</span>
+                        </div>
+                    </div>
+                    <p class="testimonial-content">"通过名企优先通道拿到了字节跳动的offer，比室友早了两周收到面试邀请，专家辅导帮我避免了很多坑！"</p>
+                    <div class="result-tag">
+                        <i class="fas fa-briefcase"></i>入职：字节跳动·后端开发
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-header">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <h5>李同学</h5>
+                            <span>某211高校·金融专业</span>
+                        </div>
+                    </div>
+                    <p class="testimonial-content">"行业课程帮我快速补齐了行研的短板，精英社群里认识的学长直接内推我进了中金，太感谢了！"</p>
+                    <div class="result-tag">
+                        <i class="fas fa-briefcase"></i>入职：中金公司·行业研究
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-header">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <h5>王同学</h5>
+                            <span>某普通本科·市场营销</span>
+                        </div>
+                    </div>
+                    <p class="testimonial-content">"双非学历，本来很没自信。企业直推让我的简历被腾讯HR看到了，模拟面试帮我成功拿下offer！"</p>
+                    <div class="result-tag">
+                        <i class="fas fa-briefcase"></i>入职：腾讯·产品运营
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 客服联系 -->
+    <div class="customer-service">
+        <div class="cs-card">
+            <i class="fas fa-headset"></i>
+            <div class="cs-info">
+                <h5>有疑问？随时联系我们</h5>
+                <p>客服微信：NeuOffer_VIP | 工作时间：9:00-22:00 | 邮箱：vip@neuoffer.com</p>
+            </div>
+            <a href="{{ url_for('main.contact') }}" class="btn btn-light">联系客服</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        padding: 40px 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-radius: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    
+    .page-subtitle {
+        font-size: 1.1rem;
+        color: #718096;
+        margin: 0;
+    }
+    
+    .section-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    /* VIP卡片样式 */
+    .vip-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px 30px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08);
+        transition: all 0.4s;
+        position: relative;
+        height: 100%;
+        border: 2px solid transparent;
+    }
+    
+    .vip-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 50px rgba(102, 126, 234, 0.2);
+    }
+    
+    .vip-card.silver {
+        border-color: #c0c0c0;
+    }
+    
+    .vip-card.gold {
+        border-color: #ffd700;
+        transform: scale(1.05);
+        z-index: 2;
+    }
+    
+    .vip-card.gold:hover {
+        transform: scale(1.05) translateY(-12px);
+    }
+    
+    .vip-card.diamond {
+        border-color: #b9f2ff;
+        background: linear-gradient(135deg, rgba(185, 242, 255, 0.1) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    
+    .popular-tag {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 30px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .vip-badge {
+        display: inline-block;
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+    
+    .vip-card.silver .vip-badge {
+        background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+        color: #555;
+    }
+    
+    .vip-card.gold .vip-badge {
+        background: linear-gradient(135deg, #ffd700 0%, #ffec8b 100%);
+        color: #8b6914;
+    }
+    
+    .vip-card.diamond .vip-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .vip-price {
+        margin-bottom: 15px;
+    }
+    
+    .vip-price .price {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .vip-card.diamond .vip-price .price {
+        background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .vip-price .period {
+        color: #a0aec0;
+        font-size: 1rem;
+    }
+    
+    .vip-desc {
+        color: #718096;
+        margin-bottom: 25px;
+    }
+    
+    .vip-features {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px 0;
+        text-align: left;
+    }
+    
+    .vip-features li {
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+        color: #4a5568;
+        font-size: 0.95rem;
+    }
+    
+    .vip-features li:last-child {
+        border-bottom: none;
+    }
+    
+    .vip-features li i {
+        margin-right: 12px;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .vip-features li .fa-check {
+        color: #43e97b;
+    }
+    
+    .vip-features li .fa-times {
+        color: #e2e8f0;
+    }
+    
+    .vip-features li.disabled {
+        color: #cbd5e0;
+    }
+    
+    /* 服务详情卡片 */
+    .service-detail-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08);
+        height: 100%;
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .service-detail-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15);
+    }
+    
+    .service-detail-card.featured {
+        border: 2px solid #f9d423;
+        background: linear-gradient(135deg, rgba(249, 212, 35, 0.03) 0%, white 100%);
+    }
+    
+    .featured-tag {
+        position: absolute;
+        top: -12px;
+        right: 20px;
+        background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .service-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .service-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .service-title-area h4 {
+        margin: 0 0 5px 0;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .service-tag {
+        display: inline-block;
+        padding: 3px 10px;
+        background: #e2e8f0;
+        border-radius: 12px;
+        font-size: 12px;
+        color: #4a5568;
+    }
+    
+    .service-tag.hot {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .service-tag.premium {
+        background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+        color: white;
+    }
+    
+    .service-intro {
+        color: #718096;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+    
+    .service-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+    }
+    
+    .service-highlights li {
+        padding: 8px 0;
+        color: #4a5568;
+        font-size: 0.9rem;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+    
+    .service-highlights li:last-child {
+        border-bottom: none;
+    }
+    
+    .service-pricing {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .price-item {
+        flex: 1;
+        min-width: 120px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .price-item .label {
+        display: block;
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 5px;
+    }
+    
+    .price-item .price {
+        display: block;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #f5576c;
+        margin-bottom: 3px;
+    }
+    
+    .price-item .desc {
+        display: block;
+        font-size: 11px;
+        color: #a0aec0;
+    }
+    
+    /* 社群卡片 */
+    .community-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 24px;
+        padding: 50px;
+        color: white;
+    }
+    
+    .community-badge {
+        width: 80px;
+        height: 80px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    
+    .community-content h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+    
+    .community-desc {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 20px;
+    }
+    
+    .community-benefits {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px 0;
+    }
+    
+    .community-benefits li {
+        padding: 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .community-benefits li i {
+        color: #43e97b;
+    }
+    
+    .community-price {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .community-price .current-price {
+        font-size: 2rem;
+        font-weight: 800;
+    }
+    
+    .community-price .original-price {
+        font-size: 1.1rem;
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+    
+    .community-price .discount-tag {
+        background: rgba(255,255,255,0.2);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+    
+    .community-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 20px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 16px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    
+    /* 对比表格 */
+    .comparison-table {
+        width: 100%;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08);
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+        padding: 18px 20px;
+        text-align: center;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .comparison-table thead th {
+        background: #f8f9fa;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .comparison-table thead th small {
+        display: block;
+        font-weight: 400;
+        color: #718096;
+        margin-top: 5px;
+    }
+    
+    .comparison-table thead th.highlight {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    }
+    
+    .comparison-table td:first-child {
+        text-align: left;
+        font-weight: 500;
+        color: #2d3748;
+    }
+    
+    .comparison-table td.highlight {
+        background: rgba(102, 126, 234, 0.03);
+    }
+    
+    .comparison-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    /* 评价卡片 */
+    .testimonial-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08);
+        height: 100%;
+    }
+    
+    .testimonial-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .testimonial-header .avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .user-info h5 {
+        margin: 0 0 3px 0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .user-info span {
+        font-size: 12px;
+        color: #a0aec0;
+    }
+    
+    .testimonial-content {
+        color: #4a5568;
+        line-height: 1.8;
+        margin-bottom: 20px;
+        font-style: italic;
+    }
+    
+    .result-tag {
+        background: linear-gradient(135deg, rgba(67, 233, 123, 0.1) 0%, rgba(56, 249, 215, 0.1) 100%);
+        padding: 10px 15px;
+        border-radius: 10px;
+        color: #38a169;
+        font-size: 0.9rem;
+    }
+    
+    .result-tag i {
+        margin-right: 8px;
+    }
+    
+    /* 客服卡片 */
+    .customer-service {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 30px 40px;
+    }
+    
+    .cs-card {
+        display: flex;
+        align-items: center;
+        color: white;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+    
+    .cs-card > i {
+        font-size: 2.5rem;
+    }
+    
+    .cs-info {
+        flex: 1;
+    }
+    
+    .cs-info h5 {
+        margin: 0 0 5px 0;
+        font-weight: 600;
+    }
+    
+    .cs-info p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+    
+    /* 按钮样式 */
+    .btn-primary-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 28px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-warning-gradient {
+        background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 28px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .btn-warning-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(249, 212, 35, 0.4);
+        color: white;
+    }
+    
+    /* 可点击的价格项 */
+    .price-item.clickable {
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .price-item.clickable:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+    
+    .price-item .buy-hint {
+        display: block;
+        font-size: 10px;
+        color: #667eea;
+        margin-top: 5px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .price-item.clickable:hover .buy-hint {
+        opacity: 1;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 1.8rem;
+        }
+        
+        .vip-card.gold {
+            transform: none;
+        }
+        
+        .vip-card.gold:hover {
+            transform: translateY(-12px);
+        }
+        
+        .community-card {
+            padding: 30px;
+        }
+        
+        .community-stats {
+            margin-top: 30px;
+        }
+        
+        .cs-card {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .price-item .buy-hint {
+            opacity: 1;
+        }
+    }
+</style>
+
+<!-- 购买确认模态框 -->
+<div class="modal fade" id="purchaseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="modal-title"><i class="fas fa-shopping-cart me-2"></i>确认购买</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <div id="purchaseIcon" style="width: 80px; height: 80px; margin: 0 auto 15px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-crown fa-2x text-white"></i>
+                    </div>
+                    <h4 id="purchaseServiceName" class="mb-2">服务名称</h4>
+                    <div class="d-flex justify-content-center align-items-center gap-3">
+                        <span class="fs-3 fw-bold" style="color: #f5576c;">¥<span id="purchasePrice">0</span></span>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">当前余额</span>
+                        <span class="fw-bold">¥<span id="currentBalance">0.00</span></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">服务价格</span>
+                        <span class="fw-bold text-danger">-¥<span id="servicePriceDisplay">0</span></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">支付后余额</span>
+                        <span class="fw-bold" id="afterBalance" style="color: #667eea;">¥0.00</span>
+                    </div>
+                </div>
+                
+                <div id="balanceWarning" class="alert alert-warning d-none mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    余额不足，请先充值
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary-gradient flex-fill" id="confirmPurchaseBtn" onclick="confirmPurchase()">
+                    <i class="fas fa-check me-2"></i>确认购买
+                </button>
+                <a href="{{ url_for('main.recharge') }}" class="btn btn-warning-gradient flex-fill d-none" id="goRechargeBtn">
+                    <i class="fas fa-wallet me-2"></i>去充值
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 购买成功模态框 -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-body p-5 text-center">
+                <div style="width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 50%; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-check fa-3x text-white"></i>
+                </div>
+                <h3 class="mb-3">购买成功！</h3>
+                <p class="text-muted mb-4" id="successMessage">您已成功购买服务</p>
+                <p class="text-muted mb-4">
+                    <small>服务资料包正在准备中...</small>
+                </p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary-gradient px-4" onclick="downloadServicePackage()">
+                        <i class="fas fa-download me-2"></i>下载资料包
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 传递服务端数据到 JavaScript -->
+<script id="vip-server-data" type="application/json">
+{
+    "isAuthenticated": {% if current_user.is_authenticated %}true{% else %}false{% endif %},
+    "loginUrl": "{{ url_for('auth.login') }}"
+}
+</script>
+
+<script>
+    // 当前要购买的服务信息
+    let currentPurchase = {
+        name: '',
+        price: 0,
+        type: ''
+    };
+    
+    // 用户余额
+    let userBalance = 0;
+    
+    // 从服务端获取数据
+    const vipServerData = JSON.parse(document.getElementById('vip-server-data').textContent);
+    const isUserAuthenticated = vipServerData.isAuthenticated;
+    const loginUrl = vipServerData.loginUrl;
+    
+    // 购买服务函数
+    async function purchaseService(serviceName, price, serviceType) {
+        // 检查登录状态
+        if (!isUserAuthenticated) {
+            alert('请先登录后再购买服务');
+            window.location.href = loginUrl;
+            return;
+        }
+        
+        currentPurchase = {
+            name: serviceName,
+            price: price,
+            type: serviceType
+        };
+        
+        // 获取用户余额
+        try {
+            const response = await fetch('/api/balance');
+            const data = await response.json();
+            userBalance = data.balance;
+            
+            // 更新模态框内容
+            document.getElementById('purchaseServiceName').textContent = serviceName;
+            document.getElementById('purchasePrice').textContent = price;
+            document.getElementById('servicePriceDisplay').textContent = price;
+            document.getElementById('currentBalance').textContent = userBalance.toFixed(2);
+            
+            const afterBalance = userBalance - price;
+            document.getElementById('afterBalance').textContent = '¥' + afterBalance.toFixed(2);
+            
+            // 检查余额是否充足
+            const balanceWarning = document.getElementById('balanceWarning');
+            const confirmBtn = document.getElementById('confirmPurchaseBtn');
+            const rechargeBtn = document.getElementById('goRechargeBtn');
+            
+            if (userBalance < price) {
+                // 余额不足
+                balanceWarning.classList.remove('d-none');
+                confirmBtn.classList.add('d-none');
+                rechargeBtn.classList.remove('d-none');
+                document.getElementById('afterBalance').style.color = '#dc3545';
+            } else {
+                // 余额充足
+                balanceWarning.classList.add('d-none');
+                confirmBtn.classList.remove('d-none');
+                rechargeBtn.classList.add('d-none');
+                document.getElementById('afterBalance').style.color = '#667eea';
+            }
+            
+            // 显示模态框
+            const modal = new bootstrap.Modal(document.getElementById('purchaseModal'));
+            modal.show();
+            
+        } catch (error) {
+            console.error('获取余额失败:', error);
+            alert('获取余额信息失败，请重试');
+        }
+    }
+    
+    // 确认购买函数
+    async function confirmPurchase() {
+        const confirmBtn = document.getElementById('confirmPurchaseBtn');
+        const originalText = confirmBtn.innerHTML;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>处理中...';
+        confirmBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/api/purchase', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    service_name: currentPurchase.name,
+                    service_type: currentPurchase.type,
+                    amount: currentPurchase.price
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // 关闭购买模态框
+                bootstrap.Modal.getInstance(document.getElementById('purchaseModal')).hide();
+                
+                // 显示成功模态框
+                document.getElementById('successMessage').textContent = 
+                    `您已成功购买【${currentPurchase.name}】，扣费 ¥${currentPurchase.price}`;
+                
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                successModal.show();
+            } else {
+                alert(data.message || '购买失败，请重试');
+            }
+        } catch (error) {
+            console.error('购买失败:', error);
+            alert('网络错误，请重试');
+        } finally {
+            confirmBtn.innerHTML = originalText;
+            confirmBtn.disabled = false;
+        }
+    }
+    
+    // 下载服务资料包
+    function downloadServicePackage() {
+        // 创建并下载一个简单的zip文件（空壳包）
+        window.location.href = `/api/download-service-package?type=${currentPurchase.type}&name=${encodeURIComponent(currentPurchase.name)}`;
+        
+        // 关闭成功模态框
+        setTimeout(() => {
+            bootstrap.Modal.getInstance(document.getElementById('successModal')).hide();
+        }, 1000);
+    }
+</script>
+{% endblock %}

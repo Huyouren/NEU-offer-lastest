@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}热门企业 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4">
+        <h2 class="page-title">
+            <i class="fas fa-fire me-2"></i>热门企业
+        </h2>
+        <p class="text-muted">发布岗位最多的企业排行榜</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 企业排行榜 -->
+            <div class="modern-card">
+                <div class="card-body p-0">
+                    <div class="ranking-header">
+                        <span class="ranking-title">🏆 企业招聘榜</span>
+                        <span class="ranking-desc">按发布岗位数量排名</span>
+                    </div>
+                    
+                    {% if hot_companies %}
+                    <div class="company-list">
+                        {% for company in hot_companies %}
+                        <div class="company-rank-item">
+                            <div class="rank-badge {% if loop.index <= 3 %}top-{{ loop.index }}{% endif %}">
+                                {% if loop.index == 1 %}🥇
+                                {% elif loop.index == 2 %}🥈
+                                {% elif loop.index == 3 %}🥉
+                                {% else %}{{ loop.index }}{% endif %}
+                            </div>
+                            <div class="company-logo-wrapper">
+                                <div class="company-logo">🏢</div>
+                            </div>
+                            <div class="company-details">
+                                <h5 class="company-name">{{ company[0] }}</h5>
+                                <p class="company-meta">
+                                    <i class="fas fa-briefcase me-1"></i>
+                                    {{ company[1] }} 个在招岗位
+                                </p>
+                            </div>
+                            <a href="{{ url_for('jobs.job_list') }}?company={{ company[0] }}" class="btn btn-sm btn-primary-gradient">
+                                查看岗位
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                        <h5>暂无企业数据</h5>
+                        <p class="text-muted">等待更多企业入驻...</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- 统计卡片 -->
+            <div class="sidebar-stat-card mb-3">
+                <div class="stat-icon-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ hot_companies|length }}</div>
+                    <div class="stat-label">入驻企业</div>
+                </div>
+            </div>
+            
+            <div class="sidebar-stat-card mb-3">
+                <div class="stat-icon-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ hot_companies|sum(attribute='1') if hot_companies else 0 }}</div>
+                    <div class="stat-label">总岗位数</div>
+                </div>
+            </div>
+
+            <!-- 提示卡片 -->
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="info-content">
+                    <h6>入驻说明</h6>
+                    <p>企业用户登录后可发布岗位，岗位数量越多排名越靠前。</p>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-outline-primary">
+                        立即入驻
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    /* 排行榜 */
+    .ranking-header {
+        padding: 20px 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .ranking-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    
+    .ranking-desc {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .company-list {
+        padding: 10px;
+    }
+    
+    .company-rank-item {
+        display: flex;
+        align-items: center;
+        padding: 18px 20px;
+        margin: 8px 0;
+        background: #f8f9fa;
+        border-radius: 12px;
+        transition: all 0.3s;
+        gap: 15px;
+    }
+    
+    .company-rank-item:hover {
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+        transform: translateX(5px);
+    }
+    
+    .rank-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        background: #e8e8e8;
+        color: #718096;
+        flex-shrink: 0;
+    }
+    
+    .rank-badge.top-1 {
+        background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+    }
+    
+    .rank-badge.top-2 {
+        background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%);
+        color: #fff;
+    }
+    
+    .rank-badge.top-3 {
+        background: linear-gradient(135deg, #cd7f32 0%, #b06c2a 100%);
+        color: #fff;
+    }
+    
+    .company-logo-wrapper {
+        flex-shrink: 0;
+    }
+    
+    .company-logo {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+    
+    .company-details {
+        flex-grow: 1;
+    }
+    
+    .company-details .company-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0 0 5px 0;
+    }
+    
+    .company-meta {
+        color: #718096;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    /* 侧边栏统计卡片 */
+    .sidebar-stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+    }
+    
+    .stat-icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .stat-info .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-info .stat-label {
+        color: #718096;
+        font-size: 0.85rem;
+    }
+    
+    /* 信息卡片 */
+    .info-card {
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        border-radius: 16px;
+        padding: 20px;
+    }
+    
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+    }
+    
+    .info-content h6 {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    
+    .info-content p {
+        color: #4a5568;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+</style>
+
+<!-- AOS动画 -->
+{% endblock %}

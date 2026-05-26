@@ -1,0 +1,616 @@
+{% extends "base.html" %}
+
+{% block title %}我的投递 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- 页面标题 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1"><i class="fas fa-paper-plane me-2"></i>我的投递</h2>
+            <p class="text-muted mb-0">跟踪你的求职进度，把握每一个机会</p>
+        </div>
+        <a href="{{ url_for('jobs.job_list') }}" class="btn btn-primary-gradient">
+            <i class="fas fa-search me-1"></i>浏览更多岗位
+        </a>
+    </div>
+
+    {% if applications %}
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-3">
+            <div class="stat-card stat-total">
+                <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ applications|length }}</div>
+                    <div class="stat-label">总投递</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <div class="stat-card stat-pending">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ (applications|selectattr('status', 'equalto', 'pending')|list|length) + (applications|selectattr('status', 'equalto', 'submitted')|list|length) }}</div>
+                    <div class="stat-label">待审核</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <div class="stat-card stat-success">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ applications|selectattr('status', 'equalto', 'accepted')|list|length }}</div>
+                    <div class="stat-label">已通过</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <div class="stat-card stat-rejected">
+                <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                <div class="stat-info">
+                    <div class="stat-number">{{ applications|selectattr('status', 'equalto', 'rejected')|list|length }}</div>
+                    <div class="stat-label">未通过</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选标签 -->
+    <div class="filter-tabs mb-4">
+        <button class="filter-btn active" data-filter="all">
+            <i class="fas fa-list me-1"></i>全部 <span class="badge bg-secondary ms-1">{{ applications|length }}</span>
+        </button>
+        <button class="filter-btn" data-filter="pending">
+            <i class="fas fa-clock me-1"></i>待审核 <span class="badge bg-warning ms-1">{{ (applications|selectattr('status', 'equalto', 'pending')|list|length) + (applications|selectattr('status', 'equalto', 'submitted')|list|length) }}</span>
+        </button>
+        <button class="filter-btn" data-filter="accepted">
+            <i class="fas fa-check me-1"></i>已通过 <span class="badge bg-success ms-1">{{ applications|selectattr('status', 'equalto', 'accepted')|list|length }}</span>
+        </button>
+        <button class="filter-btn" data-filter="rejected">
+            <i class="fas fa-times me-1"></i>未通过 <span class="badge bg-danger ms-1">{{ applications|selectattr('status', 'equalto', 'rejected')|list|length }}</span>
+        </button>
+    </div>
+
+    <!-- 投递列表 -->
+    <div class="application-list">
+        {% for app in applications %}
+        <div class="application-card" data-status="{% if app.status == 'submitted' %}pending{% else %}{{ app.status }}{% endif %}">
+            <div class="card modern-card mb-3">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <!-- 左侧：岗位信息 -->
+                        <div class="col-md-7">
+                            <div class="d-flex align-items-start">
+                                <div class="company-logo me-3">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="job-info">
+                                    <h5 class="job-title mb-1">
+                                        <a href="{{ url_for('jobs.job_detail', job_id=app.job.id) }}">{{ app.job.title }}</a>
+                                    </h5>
+                                    <div class="company-name text-muted mb-2">
+                                        <i class="fas fa-building me-1"></i>{{ app.job.company_name }}
+                                    </div>
+                                    <div class="job-tags">
+                                        <span class="tag tag-type">
+                                            {% if app.job.job_type == 'internship' %}
+                                                <i class="fas fa-graduation-cap me-1"></i>实习
+                                            {% elif app.job.job_type == 'fulltime' %}
+                                                <i class="fas fa-briefcase me-1"></i>全职
+                                            {% elif app.job.job_type == 'parttime' %}
+                                                <i class="fas fa-clock me-1"></i>兼职
+                                            {% else %}
+                                                {{ app.job.job_type }}
+                                            {% endif %}
+                                        </span>
+                                        <span class="tag tag-location">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ app.job.location }}
+                                        </span>
+                                        {% if app.job.salary_range %}
+                                        <span class="tag tag-salary">
+                                            <i class="fas fa-yen-sign me-1"></i>{{ app.job.salary_range }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 中间：进度时间线 -->
+                        <div class="col-md-3">
+                            <div class="progress-timeline">
+                                <div class="timeline-item completed">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">已投递</div>
+                                        <div class="timeline-date">{{ app.created_at.strftime('%m-%d %H:%M') }}</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item {% if app.status not in ['pending', 'submitted'] %}completed{% else %}current{% endif %}">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">审核中</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item {% if app.status == 'accepted' %}completed success{% elif app.status == 'rejected' %}completed failed{% endif %}">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">
+                                            {% if app.status == 'accepted' %}已通过
+                                            {% elif app.status == 'rejected' %}未通过
+                                            {% else %}待定{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：状态和操作 -->
+                        <div class="col-md-2 text-end">
+                            <div class="status-badge mb-3
+                                {% if app.status in ['pending', 'submitted'] %}status-pending
+                                {% elif app.status == 'accepted' %}status-accepted
+                                {% else %}status-rejected{% endif %}">
+                                {% if app.status in ['pending', 'submitted'] %}
+                                    <i class="fas fa-hourglass-half me-1"></i>待审核
+                                {% elif app.status == 'accepted' %}
+                                    <i class="fas fa-check-circle me-1"></i>已通过
+                                {% else %}
+                                    <i class="fas fa-times-circle me-1"></i>未通过
+                                {% endif %}
+                            </div>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('jobs.job_detail', job_id=app.job.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>查看岗位
+                                </a>
+                                {% if app.status == 'accepted' %}
+                                <button class="btn btn-sm btn-success mt-2" data-bs-toggle="modal" data-bs-target="#contactModal{{ app.id }}">
+                                    <i class="fas fa-phone me-1"></i>联系HR
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 展开详情 -->
+                    {% if app.cover_letter %}
+                    <div class="collapse mt-3" id="detail{{ app.id }}">
+                        <hr>
+                        <div class="cover-letter-section">
+                            <h6 class="text-muted mb-2"><i class="fas fa-envelope-open-text me-1"></i>求职信</h6>
+                            <p class="mb-0">{{ app.cover_letter }}</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-link btn-sm text-muted p-0 mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#detail{{ app.id }}">
+                        <i class="fas fa-chevron-down me-1"></i>查看详情
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 联系HR模态框 -->
+        {% if app.status == 'accepted' %}
+        <div class="modal fade" id="contactModal{{ app.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-phone-alt me-2"></i>联系HR</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-3">
+                            <div class="success-icon mb-3">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h5>恭喜你通过了初筛！</h5>
+                            <p class="text-muted">请尽快联系企业HR，安排后续面试</p>
+                        </div>
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <i class="fas fa-building"></i>
+                                <span>{{ app.job.company_name }}</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-briefcase"></i>
+                                <span>{{ app.job.title }}</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>hr@{{ app.job.company_name|lower|replace(' ', '') }}.com</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                        <a href="mailto:hr@{{ app.job.company_name|lower|replace(' ', '') }}.com" class="btn btn-primary">
+                            <i class="fas fa-envelope me-1"></i>发送邮件
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- 空状态 -->
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon mb-4">
+            <i class="fas fa-inbox"></i>
+        </div>
+        <h4 class="mb-3">还没有投递任何岗位</h4>
+        <p class="text-muted mb-4">开始你的求职之旅，发现适合你的机会</p>
+        <a href="{{ url_for('jobs.job_list') }}" class="btn btn-primary-gradient btn-lg">
+            <i class="fas fa-search me-2"></i>浏览岗位
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* 页面标题 */
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-primary-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+/* 统计卡片 */
+.stat-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-right: 15px;
+}
+
+.stat-total .stat-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.stat-pending .stat-icon { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: white; }
+.stat-success .stat-icon { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+.stat-rejected .stat-icon { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: white; }
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+/* 筛选标签 */
+.filter-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.filter-btn .badge {
+    font-size: 0.7rem;
+}
+
+/* 投递卡片 */
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.modern-card:hover {
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+}
+
+.company-logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.job-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.job-title a {
+    color: #2d3748;
+    text-decoration: none;
+}
+
+.job-title a:hover {
+    color: #667eea;
+}
+
+.job-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    background: #f7fafc;
+    color: #4a5568;
+}
+
+.tag-type { background: #ebf4ff; color: #4c51bf; }
+.tag-location { background: #f0fff4; color: #276749; }
+.tag-salary { background: #fffaf0; color: #c05621; }
+
+/* 进度时间线 */
+.progress-timeline {
+    position: relative;
+    padding-left: 20px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 15px;
+    padding-left: 20px;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 12px;
+    width: 2px;
+    height: calc(100% - 5px);
+    background: #e2e8f0;
+}
+
+.timeline-item.completed:not(:last-child)::before {
+    background: #667eea;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px #e2e8f0;
+}
+
+.timeline-item.completed .timeline-dot {
+    background: #667eea;
+    box-shadow: 0 0 0 2px #667eea;
+}
+
+.timeline-item.current .timeline-dot {
+    background: #f6ad55;
+    box-shadow: 0 0 0 2px #f6ad55;
+    animation: pulse 2s infinite;
+}
+
+.timeline-item.success .timeline-dot {
+    background: #48bb78;
+    box-shadow: 0 0 0 2px #48bb78;
+}
+
+.timeline-item.failed .timeline-dot {
+    background: #f56565;
+    box-shadow: 0 0 0 2px #f56565;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+.timeline-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.timeline-date {
+    font-size: 0.7rem;
+    color: #a0aec0;
+}
+
+/* 状态徽章 */
+.status-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    color: white;
+}
+
+.status-accepted {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.status-rejected {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: white;
+}
+
+/* 空状态 */
+.empty-state {
+    background: white;
+    border-radius: 20px;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2.5rem;
+    color: white;
+}
+
+/* 联系HR模态框 */
+.success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2rem;
+    color: white;
+}
+
+.contact-info {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.contact-item:last-child {
+    border-bottom: none;
+}
+
+.contact-item i {
+    width: 30px;
+    color: #667eea;
+}
+
+/* 求职信展开区域 */
+.cover-letter-section {
+    background: #f7fafc;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .progress-timeline {
+        display: none;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+    
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 1.25rem;
+    }
+}
+</style>
+
+<script>
+// 筛选功能
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        // 更新按钮状态
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // 筛选卡片
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.application-card').forEach(card => {
+            if (filter === 'all' || card.dataset.status === filter) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}充值中心 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="page-header mb-4">
+        <h2 class="page-title">
+            <i class="fas fa-wallet me-2"></i>充值中心
+        </h2>
+        <p class="text-muted">为您的账户充值，享受更多特权服务</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 账户余额 -->
+            <div class="balance-card mb-4">
+                <div class="balance-info">
+                    <span class="balance-label">当前余额</span>
+                    <span class="balance-amount">¥{{ "%.2f"|format(balance.balance) }}</span>
+                </div>
+                <div class="balance-tips">
+                    <i class="fas fa-info-circle me-1"></i>
+                    余额可用于购买平台服务和VIP会员
+                </div>
+            </div>
+
+            <!-- 充值金额选择 -->
+            <div class="recharge-section mb-4">
+                <h5 class="section-title">选择充值金额</h5>
+                <div class="amount-options">
+                    <div class="amount-item" data-amount="10">
+                        <div class="amount-value">¥10</div>
+                    </div>
+                    <div class="amount-item" data-amount="50">
+                        <div class="amount-value">¥50</div>
+                    </div>
+                    <div class="amount-item active" data-amount="100">
+                        <div class="amount-value">¥100</div>
+                        <div class="amount-bonus">送¥5</div>
+                    </div>
+                    <div class="amount-item" data-amount="200">
+                        <div class="amount-value">¥200</div>
+                        <div class="amount-bonus">送¥15</div>
+                    </div>
+                    <div class="amount-item" data-amount="500">
+                        <div class="amount-value">¥500</div>
+                        <div class="amount-bonus">送¥50</div>
+                    </div>
+                    <div class="amount-item custom">
+                        <input type="number" class="custom-input" placeholder="自定义" min="1" id="customAmount">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 支付方式 -->
+            <div class="payment-section mb-4">
+                <h5 class="section-title">选择支付方式</h5>
+                <div class="payment-options">
+                    <div class="payment-item active" data-method="wechat">
+                        <i class="fab fa-weixin" style="color: #07C160;"></i>
+                        <span>微信支付</span>
+                    </div>
+                    <div class="payment-item" data-method="alipay">
+                        <i class="fab fa-alipay" style="color: #1677FF;"></i>
+                        <span>支付宝</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 确认支付 -->
+            <div class="confirm-section">
+                <div class="confirm-info">
+                    <span>实付金额：</span>
+                    <span class="confirm-amount" id="confirmAmount">¥100</span>
+                </div>
+                <button class="btn btn-primary-gradient btn-lg" id="payBtn">
+                    <i class="fas fa-qrcode me-2"></i>支付
+                </button>
+            </div>
+        </div>
+
+        <!-- 右侧说明 -->
+        <div class="col-lg-4">
+            <div class="tips-card">
+                <h5><i class="fas fa-shield-alt me-2"></i>安全保障</h5>
+                <ul>
+                    <li>官方渠道充值，安全有保障</li>
+                    <li>充值即时到账，余额实时更新</li>
+                    <li>如遇问题，请联系客服处理</li>
+                </ul>
+            </div>
+            
+            <div class="record-card mt-3">
+                <h5><i class="fas fa-history me-2"></i>充值记录</h5>
+                <div class="record-list">
+                    {% if records %}
+                        {% for record in records %}
+                        <div class="record-item">
+                            <div class="record-info">
+                                <span class="record-type">{{ '微信支付' if record.payment_method == 'wechat' else '支付宝' }}</span>
+                                <span class="record-time">{{ record.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            </div>
+                            <span class="record-amount">+¥{{ "%.0f"|format(record.amount + record.bonus) }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-3">暂无充值记录</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 支付二维码弹窗 -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-qrcode me-2"></i>扫码支付</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="payment-method-display" id="paymentMethodDisplay">
+                    <i class="fab fa-weixin" style="color: #07C160;"></i> 微信支付
+                </div>
+                <div class="qr-container">
+                    <div id="qrcode" class="qr-code"></div>
+                </div>
+                <div class="payment-amount">支付金额：<span id="modalAmount">¥100</span></div>
+                <div class="payment-tips">
+                    <i class="fas fa-mobile-alt me-1"></i>
+                    请使用<span id="payMethodText">微信</span>扫描二维码完成支付
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary-gradient" id="checkPaymentBtn">
+                    <i class="fas fa-check me-1"></i>我已支付
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 支付成功弹窗 -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                <h4 class="mt-3">充值成功！</h4>
+                <p class="text-muted" id="successMessage">已到账</p>
+                <button type="button" class="btn btn-primary-gradient" onclick="location.reload()">完成</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header { padding-bottom: 20px; border-bottom: 2px solid #f0f0f0; }
+.page-title { font-size: 2rem; font-weight: 700; color: #2d3748; margin: 0; }
+
+.balance-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px; padding: 30px; color: white;
+}
+.balance-label { font-size: 0.9rem; opacity: 0.9; }
+.balance-amount { font-size: 2.5rem; font-weight: 700; display: block; margin: 10px 0; }
+.balance-tips { font-size: 0.85rem; opacity: 0.8; }
+
+.recharge-section, .payment-section {
+    background: white; border-radius: 16px; padding: 25px;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+}
+.section-title { font-weight: 600; color: #2d3748; margin-bottom: 20px; }
+
+.amount-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.amount-item {
+    border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px;
+    text-align: center; cursor: pointer; transition: all 0.3s;
+}
+.amount-item:hover { border-color: #667eea; }
+.amount-item.active {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+.amount-value { font-size: 1.5rem; font-weight: 700; color: #2d3748; }
+.amount-bonus { font-size: 0.8rem; color: #f5576c; margin-top: 5px; }
+.amount-item.custom { padding: 10px; }
+.custom-input {
+    width: 100%; border: none; text-align: center;
+    font-size: 1.2rem; font-weight: 600; outline: none; background: transparent;
+}
+
+.payment-options { display: flex; gap: 15px; }
+.payment-item {
+    flex: 1; border: 2px solid #e2e8f0; border-radius: 12px;
+    padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s;
+}
+.payment-item:hover { border-color: #667eea; }
+.payment-item.active {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+.payment-item i { font-size: 2rem; display: block; margin-bottom: 10px; }
+
+.confirm-section {
+    background: white; border-radius: 16px; padding: 25px;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.confirm-amount { font-size: 2rem; font-weight: 700; color: #f5576c; }
+
+.tips-card, .record-card {
+    background: white; border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+}
+.tips-card h5, .record-card h5 { font-weight: 600; color: #2d3748; margin-bottom: 15px; }
+.tips-card ul { padding-left: 20px; margin: 0; }
+.tips-card li { margin-bottom: 10px; color: #4a5568; }
+
+.record-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+}
+.record-item:last-child { border-bottom: none; }
+.record-type { font-weight: 500; color: #2d3748; display: block; }
+.record-time { font-size: 0.8rem; color: #a0aec0; }
+.record-amount { color: #43e97b; font-weight: 600; }
+
+.modal-content { border-radius: 20px; border: none; }
+.payment-method-display { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; }
+.qr-container {
+    background: white; padding: 20px; border-radius: 16px;
+    display: inline-block; margin: 20px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.qr-code { width: 180px; height: 180px; background: #f8f9fa; }
+.payment-amount { font-size: 1.3rem; font-weight: 600; color: #f5576c; margin: 15px 0; }
+.payment-tips { color: #718096; font-size: 0.9rem; }
+.success-icon { font-size: 4rem; color: #43e97b; }
+</style>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var selectedAmount = 100;
+var selectedMethod = 'wechat';
+var paymentModal, successModal;
+
+document.addEventListener('DOMContentLoaded', function() {
+    paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+    successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    
+    // 金额选择
+    document.querySelectorAll('.amount-item:not(.custom)').forEach(function(item) {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.amount-item').forEach(function(i) { i.classList.remove('active'); });
+            this.classList.add('active');
+            selectedAmount = parseInt(this.getAttribute('data-amount'));
+            updateConfirmAmount();
+            document.getElementById('customAmount').value = '';
+        });
+    });
+    
+    // 自定义金额
+    document.getElementById('customAmount').addEventListener('input', function() {
+        document.querySelectorAll('.amount-item').forEach(function(i) { i.classList.remove('active'); });
+        this.closest('.amount-item').classList.add('active');
+        selectedAmount = parseInt(this.value) || 0;
+        updateConfirmAmount();
+    });
+    
+    // 支付方式
+    document.querySelectorAll('.payment-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.payment-item').forEach(function(i) { i.classList.remove('active'); });
+            this.classList.add('active');
+            selectedMethod = this.getAttribute('data-method');
+        });
+    });
+    
+    // 支付按钮
+    document.getElementById('payBtn').addEventListener('click', function() {
+        if (selectedAmount <= 0) { alert('请选择或输入充值金额'); return; }
+        showPaymentQR();
+    });
+    
+    // 确认支付
+    document.getElementById('checkPaymentBtn').addEventListener('click', doPayment);
+});
+
+function updateConfirmAmount() {
+    var bonus = 0;
+    if (selectedAmount >= 500) bonus = 50;
+    else if (selectedAmount >= 200) bonus = 15;
+    else if (selectedAmount >= 100) bonus = 5;
+    document.getElementById('confirmAmount').textContent = '¥' + selectedAmount + (bonus > 0 ? ' (送¥' + bonus + ')' : '');
+}
+
+function showPaymentQR() {
+    var methodIcon = selectedMethod === 'wechat' ? 
+        '<i class="fab fa-weixin" style="color: #07C160;"></i> 微信支付' : 
+        '<i class="fab fa-alipay" style="color: #1677FF;"></i> 支付宝';
+    document.getElementById('paymentMethodDisplay').innerHTML = methodIcon;
+    document.getElementById('modalAmount').textContent = '¥' + selectedAmount;
+    document.getElementById('payMethodText').textContent = selectedMethod === 'wechat' ? '微信' : '支付宝';
+    
+    var qrContainer = document.getElementById('qrcode');
+    qrContainer.innerHTML = '';
+    var payUrl = 'https://neuoffer.com/pay?amount=' + selectedAmount + '&method=' + selectedMethod;
+    new QRCode(qrContainer, {
+        text: payUrl, width: 180, height: 180,
+        colorDark: selectedMethod === 'wechat' ? '#07C160' : '#1677FF'
+    });
+    paymentModal.show();
+}
+
+function doPayment() {
+    fetch('/api/recharge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: selectedAmount, payment_method: selectedMethod })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        paymentModal.hide();
+        if (data.success) {
+            document.getElementById('successMessage').textContent = '¥' + data.total_credit + ' 已到账';
+            successModal.show();
+        } else {
+            alert(data.message || '充值失败');
+        }
+    })
+    .catch(function() { paymentModal.hide(); alert('网络错误'); });
+}
+</script>
+{% endblock %}

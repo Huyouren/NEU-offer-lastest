@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}学长去向 - NeuOffer{% endblock %}
+
+{% block content %}
+<!-- 页面标题区 -->
+<div class="page-header-section">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="page-title mb-3">🎓 学长去向</h1>
+                <p class="page-subtitle">探索东北大学毕业生职业发展路径，了解真实的就业数据与薪资水平</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <h3>{{ stats.total }}+</h3>
+                        <p>真实案例</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>{{ stats.avg_salary }}</h3>
+                        <p>平均年薪</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>92%</h3>
+                        <p>就业率</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 筛选区域 -->
+<div class="container py-4">
+    <div class="filter-section mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="mb-3">
+                    <i class="fas fa-filter me-2" style="color: #667eea;"></i>筛选条件
+                </h5>
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">学历</label>
+                        <select name="degree" class="form-select">
+                            <option value="">全部学历</option>
+                            <option value="本科" {% if request.args.get('degree') == '本科' %}selected{% endif %}>本科</option>
+                            <option value="硕士" {% if request.args.get('degree') == '硕士' %}selected{% endif %}>硕士</option>
+                            <option value="博士" {% if request.args.get('degree') == '博士' %}selected{% endif %}>博士</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">行业</label>
+                        <select name="industry" class="form-select">
+                            <option value="">全部行业</option>
+                            <option value="互联网/游戏/软件" {% if request.args.get('industry') == '互联网/游戏/软件' %}selected{% endif %}>互联网/软件</option>
+                            <option value="电子/通信/硬件" {% if request.args.get('industry') == '电子/通信/硬件' %}selected{% endif %}>电子/通信</option>
+                            <option value="金融/经济/投资/财会" {% if request.args.get('industry') == '金融/经济/投资/财会' %}selected{% endif %}>金融/经济</option>
+                            <option value="汽车/机械/制造" {% if request.args.get('industry') == '汽车/机械/制造' %}selected{% endif %}>汽车/机械</option>
+                            <option value="化工/能源/环保" {% if request.args.get('industry') == '化工/能源/环保' %}selected{% endif %}>化工/能源</option>
+                            <option value="公共事业/NGO/政府" {% if request.args.get('industry') == '公共事业/NGO/政府' %}selected{% endif %}>公共事业</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">薪资区间</label>
+                        <select name="salary" class="form-select">
+                            <option value="">全部薪资</option>
+                            <option value="high" {% if request.args.get('salary') == 'high' %}selected{% endif %}>💎 50万以上</option>
+                            <option value="medium-high" {% if request.args.get('salary') == 'medium-high' %}selected{% endif %}>💰 30-50万</option>
+                            <option value="medium" {% if request.args.get('salary') == 'medium' %}selected{% endif %}>💵 20-30万</option>
+                            <option value="low" {% if request.args.get('salary') == 'low' %}selected{% endif %}>📊 20万以下</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary-gradient w-100">
+                            <i class="fas fa-search me-2"></i>筛选
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 学长列表 -->
+    <div class="row">
+        {% if alumni_data %}
+            {% for alumni in alumni_data %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="alumni-card card border-0 shadow-sm h-100">
+                    <!-- 头部 -->
+                    <div class="card-header-custom bg-gradient-{{ loop.index % 5 + 1 }}">
+                        <div class="d-flex align-items-center">
+                            <div class="alumni-avatar-wrapper">
+                                <div class="alumni-avatar-text">{{ alumni.name[-1] }}</div>
+                            </div>
+                            <div class="ms-3 text-white">
+                                <h5 class="mb-1 fw-bold">{{ alumni.name }}</h5>
+                                <small>{{ alumni.graduation_year }}届 · {{ alumni.degree }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 主体内容 -->
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <small class="text-muted">专业</small>
+                            <p class="mb-2">{{ alumni.major }}</p>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-building me-2" style="color: #667eea; width: 20px;"></i>
+                            <strong>{{ alumni.company }}</strong>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-briefcase me-2" style="color: #f093fb; width: 20px;"></i>
+                            <span>{{ alumni.position }}</span>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-map-marker-alt me-2" style="color: #4facfe; width: 20px;"></i>
+                            <span>{{ alumni.location }}</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <i class="fas fa-industry me-2" style="color: #43e97b; width: 20px;"></i>
+                            <small class="text-muted">{{ alumni.industry }}</small>
+                        </div>
+                        
+                        <!-- 薪资标签 -->
+                        <div class="salary-badge salary-badge-{{ alumni.salary_level }} text-center mb-3">
+                            <i class="fas fa-yen-sign me-1"></i>
+                            <strong>{{ alumni.salary }}</strong>
+                        </div>
+                        
+                        <!-- 建议 -->
+                        {% if alumni.advice %}
+                        <div class="advice-section">
+                            <div class="advice-icon">💡</div>
+                            <p class="advice-text">{{ alumni.advice }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="empty-box text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3 d-block"></i>
+                    <h4>没有找到符合条件的学长信息</h4>
+                    <p class="text-muted">请调整筛选条件重试</p>
+                    <a href="{{ url_for('main.alumni') }}" class="btn btn-primary-gradient mt-3">
+                        <i class="fas fa-redo me-2"></i>重置筛选
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* 页面头部 */
+    .page-header-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .page-subtitle {
+        font-size: 1.1rem;
+        color: #718096;
+        line-height: 1.6;
+    }
+    
+    .stats-container {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .stat-item {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        text-align: center;
+        flex: 1;
+        min-width: 120px;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    
+    .stat-item h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-item p {
+        color: #718096;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    
+    /* 筛选区域 */
+    .filter-section .form-label {
+        color: #2d3748;
+        margin-bottom: 8px;
+    }
+    
+    .filter-section .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+    }
+    
+    .filter-section .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    /* 学长卡片 */
+    .alumni-card {
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    
+    .alumni-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(102, 126, 234, 0.2) !important;
+    }
+    
+    /* 卡片头部渐变背景 */
+    .card-header-custom {
+        padding: 20px;
+        border: none;
+        color: white;
+    }
+    
+    .bg-gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .bg-gradient-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .bg-gradient-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .bg-gradient-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .bg-gradient-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    
+    /* 头像 */
+    .alumni-avatar-wrapper {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .alumni-avatar-text {
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+    }
+    
+    /* 薪资标签 */
+    .salary-badge {
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 1.05rem;
+        color: white;
+    }
+    
+    .salary-badge-high {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .salary-badge-medium-high {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .salary-badge-medium {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .salary-badge-low {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    /* 建议区域 */
+    .advice-section {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 10px;
+        border-left: 3px solid #667eea;
+        display: flex;
+        gap: 10px;
+        align-items: start;
+    }
+    
+    .advice-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    
+    .advice-text {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #2d3748;
+        font-style: italic;
+        line-height: 1.5;
+    }
+    
+    /* 空状态 */
+    .empty-box {
+        background: white;
+        border-radius: 16px;
+        padding: 60px 20px;
+    }
+</style>
+
+<!-- AOS动画库 -->
+<link href="https://cdn.bootcdn.net/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.bootcdn.net/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 600,
+        once: true
+    });
+</script>
+{% endblock %}

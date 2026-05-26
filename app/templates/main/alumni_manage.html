@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}学长去向管理 - NeuOffer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1"><i class="fas fa-graduation-cap me-2"></i>学长去向管理</h2>
+            <p class="text-muted mb-0">管理学长就业去向信息</p>
+        </div>
+        <div>
+            <button class="btn btn-success me-2" onclick="exportData()">
+                <i class="fas fa-file-excel me-2"></i>导出Excel
+            </button>
+            <a href="{{ url_for('main.alumni_add') }}" class="btn btn-primary-gradient">
+                <i class="fas fa-plus me-2"></i>添加学长去向
+            </a>
+        </div>
+    </div>
+
+    <div class="card modern-card">
+        <div class="card-body">
+            {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="alumniTable">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>学号</th>
+                            <th>专业</th>
+                            <th>毕业年份</th>
+                            <th>公司</th>
+                            <th>职位</th>
+                            <th>地点</th>
+                            <th>薪资</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td><strong>{{ record.name }}</strong></td>
+                            <td>{{ record.student_id or '-' }}</td>
+                            <td>{{ record.major or '-' }}</td>
+                            <td>{{ record.graduation_year or '-' }}</td>
+                            <td>{{ record.company }}</td>
+                            <td>{{ record.position or '-' }}</td>
+                            <td>{{ record.location or '-' }}</td>
+                            <td>{{ record.salary_range or '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('main.alumni_edit', id=record.id) }}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-sm btn-danger delete-btn" data-id="{{ record.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <p class="text-muted">暂无学长去向记录</p>
+                <a href="{{ url_for('main.alumni_add') }}" class="btn btn-primary">添加第一条记录</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-primary-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+}
+
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 删除按钮事件
+    document.querySelectorAll('.delete-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var id = this.getAttribute('data-id');
+            if (!confirm('确定要删除这条记录吗？')) return;
+            
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/alumni-manage/delete/' + id;
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+});
+
+function exportData() {
+    var table = document.getElementById('alumniTable');
+    if (!table) {
+        alert('暂无数据可导出');
+        return;
+    }
+    
+    var csv = [];
+    var rows = table.querySelectorAll('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var cols = rows[i].querySelectorAll('td, th');
+        var csvRow = [];
+        for (var j = 0; j < cols.length - 1; j++) {
+            csvRow.push(cols[j].innerText);
+        }
+        csv.push(csvRow.join(','));
+    }
+    
+    var csvContent = csv.join('\n');
+    var blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '学长去向_' + new Date().toISOString().split('T')[0] + '.csv';
+    link.click();
+}
+</script>
+{% endblock %}
