@@ -2629,8 +2629,8 @@ interface AssistantChatMessage {
     .assistant-tools .cyan::after { right: 8px; bottom: 8px; width: 8px; height: 2px; background: currentColor; transform: rotate(-25deg); }
     .assistant-tools .orange::before { left: 9px; top: 8px; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 999px; }
     .assistant-tools .orange::after { right: 8px; bottom: 8px; width: 9px; height: 2px; border-radius: 999px; background: currentColor; transform: rotate(45deg); }
-    .chat-panel { display: grid; }
-    .chat-body { display: grid; gap: 16px; padding: 22px; }
+    .chat-panel { display: grid; grid-template-rows: auto minmax(260px, 52vh) auto auto; min-height: 0; }
+    .chat-body { display: grid; align-content: start; gap: 16px; min-height: 0; padding: 22px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
     .bubble.user { justify-self: end; max-width: 65%; margin: 0; padding: 14px 18px; border-radius: 16px 16px 4px 16px; background: #e8f0ff; color: #344054; line-height: 1.7; }
     .assistant-answer { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; }
     .bot-avatar { overflow: hidden; width: 42px; height: 42px; border-radius: 999px; background: #eef4ff; }
@@ -3355,7 +3355,7 @@ interface AssistantChatMessage {
       .assistant-layout .assistant-robot { width: 158px; height: 154px; }
       .assistant-layout .assistant-tools button { min-height: 56px; padding: 8px 10px; }
       .assistant-layout .chat-body { padding: 10px 14px; }
-      .assistant-layout .assistant-answer article { max-height: 138px; overflow: hidden; }
+      .assistant-layout .assistant-answer article { max-height: none; overflow: visible; }
       .assistant-layout .chat-input { margin-bottom: 10px; }
       .assistant-layout .list-panel article { min-height: 34px; padding-block: 5px; }
       .assistant-layout .right-lane .panel-head { min-height: 42px; }
@@ -5953,6 +5953,7 @@ export class StudentHomePage implements OnInit, OnDestroy {
     this.assistantInput = '';
     this.assistantMessages = [...this.assistantMessages, { id: Date.now(), role: 'user', content: question }];
     this.assistantLoading = true;
+    this.scrollAssistantChatToBottom();
     this.pushActivity('小优正在调用大模型生成回答');
     this.aiService.chat({
       scene: this.activeView() === 'referrals' ? 'alumni_referral' : 'student_assistant',
@@ -5966,6 +5967,7 @@ export class StudentHomePage implements OnInit, OnDestroy {
         ];
         this.assistantLoading = false;
         this.cdr.detectChanges();
+        this.scrollAssistantChatToBottom();
       },
       error: (err) => {
         const detail = err?.error?.message || '请先在管理员端配置可用的大模型 API Key';
@@ -5975,8 +5977,18 @@ export class StudentHomePage implements OnInit, OnDestroy {
         ];
         this.assistantLoading = false;
         this.cdr.detectChanges();
+        this.scrollAssistantChatToBottom();
       },
     });
+  }
+
+  private scrollAssistantChatToBottom(): void {
+    window.setTimeout(() => {
+      const chatBody = document.querySelector<HTMLElement>('.assistant-layout .chat-body');
+      if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+    }, 0);
   }
 
   askAssistantTool(title: string): void {
