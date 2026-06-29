@@ -43,6 +43,93 @@ class User(UserMixin, db.Model):
     def __repr__(self):
         return f'<User {self.username}>'
 
+
+class PointsAccount(db.Model):
+    """积分账户模型"""
+    __tablename__ = 'points_accounts'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
+    balance = db.Column(db.Integer, default=0)
+    total_earned = db.Column(db.Integer, default=0)
+    total_spent = db.Column(db.Integer, default=0)
+    login_streak = db.Column(db.Integer, default=0)
+    last_login_reward_date = db.Column(db.Date, nullable=True)
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = db.relationship('User', backref=db.backref('points_account', uselist=False))
+
+    def __repr__(self):
+        return f'<PointsAccount user_id={self.user_id} balance={self.balance}>'
+
+
+class PointsTransaction(db.Model):
+    """积分流水模型"""
+    __tablename__ = 'points_transactions'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    type = db.Column(db.String(20), nullable=False)  # earn / spend
+    action = db.Column(db.String(50), nullable=False)
+    points = db.Column(db.Integer, nullable=False)
+    balance_after = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.String(255))
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    user = db.relationship('User', backref=db.backref('points_transactions', lazy='dynamic'))
+
+    def __repr__(self):
+        return f'<PointsTransaction {self.id} {self.action}>'
+
+
+class PointsProduct(db.Model):
+    """积分商品模型"""
+    __tablename__ = 'points_products'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    points_price = db.Column(db.Integer, nullable=False)
+    stock = db.Column(db.Integer, default=0)
+    image_url = db.Column(db.String(255), default='')
+    category = db.Column(db.String(50), default='general')
+    is_active = db.Column(db.Boolean, default=True)
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<PointsProduct {self.name}>'
+
+
+class PointsOrder(db.Model):
+    """积分兑换订单模型"""
+    __tablename__ = 'points_orders'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('points_products.id'), nullable=False)
+    points_spent = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(20), default='pending')
+    receiver_name = db.Column(db.String(100))
+    receiver_phone = db.Column(db.String(30))
+    shipping_address = db.Column(db.String(255))
+    notes = db.Column(db.String(255))
+    redeemed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    fulfilled_at = db.Column(db.DateTime, nullable=True)
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = db.relationship('User', backref=db.backref('points_orders', lazy='dynamic'))
+    product = db.relationship('PointsProduct', backref=db.backref('orders', lazy='dynamic'))
+
+    def __repr__(self):
+        return f'<PointsOrder {self.id} product_id={self.product_id}>'
+
 class Job(db.Model):
     """岗位模型"""
     __tablename__ = 'jobs'

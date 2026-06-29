@@ -1,0 +1,237 @@
+<section class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  @if (stepIndex === 0) {
+    <article class="intro-shell">
+      <div class="intro-progress" aria-label="步骤进度">
+        <span class="active"></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <header class="intro-head">
+        <span class="intro-kicker">NeuOffer Onboarding</span>
+        <h1 id="onboarding-title">先认识一下你</h1>
+        <p>我们会根据你的专业、目标岗位和求职阶段，为你推荐更合适的内容</p>
+      </header>
+
+      <div class="intro-option-grid">
+        @for (option of introOptions; track option.id) {
+          <button
+            type="button"
+            class="intro-option-card"
+            [class.selected]="selectedIntroOption === option.id"
+            (click)="selectIntroOption(option)"
+          >
+            <span class="intro-check" aria-hidden="true"></span>
+            <i [class]="option.icon" aria-hidden="true"></i>
+            <strong>{{ option.title }}</strong>
+            <small>{{ option.description }}</small>
+          </button>
+        }
+      </div>
+
+      <footer class="intro-actions">
+        <button class="secondary-button" type="button" (click)="skip()">稍后再说</button>
+        <button class="primary-button" type="button" (click)="start()">下一步</button>
+      </footer>
+    </article>
+  } @else {
+    <article class="flow-shell">
+      <header class="flow-header">
+        <a class="onboarding-brand" routerLink="/student" aria-label="NeuOffer">
+          <span>N</span>
+          <strong>NeuOffer</strong>
+        </a>
+        <button class="ghost-button" type="button" (click)="skip()">稍后再说</button>
+      </header>
+
+      <div class="flow-progress" aria-label="画像完成进度">
+        <i><b [style.width.%]="progressPercent()"></b></i>
+        <span>{{ currentStep().eyebrow }}</span>
+      </div>
+
+      <section class="flow-card">
+        <div class="section-title">
+          <span>{{ stepIndex < 6 ? '0' + stepIndex : '✓' }}</span>
+          <div>
+            <h2>{{ currentStep().title }}</h2>
+            <p>{{ currentStep().description }}</p>
+          </div>
+        </div>
+
+        @if (stepIndex === 1) {
+          <div class="section-block">
+            <div class="section-subtitle">你现在处于哪个阶段？</div>
+            <div class="option-grid compact">
+              @for (option of gradeOptions; track option) {
+                <button type="button" class="option-pill" [class.selected]="profile.grade === option" (click)="selectGrade(option)">
+                  {{ option }}
+                </button>
+              }
+            </div>
+            <div class="field-grid">
+              <label>
+                <span>学校</span>
+                <input [(ngModel)]="profile.school" name="school" placeholder="例如：东北大学" />
+              </label>
+              <label>
+                <span>学院</span>
+                <input [(ngModel)]="profile.college" name="college" placeholder="例如：计算机科学与工程学院" />
+              </label>
+              <label>
+                <span>专业</span>
+                <input [(ngModel)]="profile.major" name="major" placeholder="例如：计算机科学与技术" />
+              </label>
+            </div>
+          </div>
+        }
+
+        @if (stepIndex === 2) {
+          <div class="section-block">
+            <div class="section-subtitle">你目前主要想找什么类型的机会？</div>
+            <div class="option-grid">
+              @for (option of opportunityOptions; track option) {
+                <button type="button" class="option-card" [class.selected]="isSelected('opportunityTypes', option)" (click)="toggle('opportunityTypes', option)">
+                  <i></i>
+                  <span>{{ option }}</span>
+                </button>
+              }
+            </div>
+            <div class="section-subtitle">岗位方向</div>
+            <div class="chip-cloud">
+              @for (option of positionOptions; track option) {
+                <button type="button" class="chip" [class.selected]="isSelected('targetPositions', option)" (click)="toggle('targetPositions', option)">
+                  {{ option }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (stepIndex === 3) {
+          <div class="section-block">
+            <div class="tag-group">
+              <strong>技术能力</strong>
+              <div class="chip-cloud">
+                @for (option of technicalSkillOptions; track option) {
+                  <button type="button" class="chip" [class.selected]="isSelected('skills', option)" (click)="toggle('skills', option)">{{ option }}</button>
+                }
+              </div>
+            </div>
+            <div class="tag-group">
+              <strong>商业能力</strong>
+              <div class="chip-cloud">
+                @for (option of businessSkillOptions; track option) {
+                  <button type="button" class="chip" [class.selected]="isSelected('skills', option)" (click)="toggle('skills', option)">{{ option }}</button>
+                }
+              </div>
+            </div>
+            <div class="tag-group">
+              <strong>通用能力</strong>
+              <div class="chip-cloud">
+                @for (option of generalSkillOptions; track option) {
+                  <button type="button" class="chip" [class.selected]="isSelected('skills', option)" (click)="toggle('skills', option)">{{ option }}</button>
+                }
+              </div>
+            </div>
+            <label class="add-field">
+              <span>自定义技能</span>
+              <input [(ngModel)]="customSkill" name="customSkill" placeholder="输入后回车添加" (keydown.enter)="addCustomSkill(); $event.preventDefault()" />
+              <button type="button" (click)="addCustomSkill()">添加</button>
+            </label>
+            <div class="tag-group">
+              <strong>证书经历</strong>
+              <div class="chip-cloud">
+                @for (option of certificateOptions; track option) {
+                  <button type="button" class="chip certificate" [class.selected]="isSelected('certificates', option)" (click)="toggle('certificates', option)">{{ option }}</button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (stepIndex === 4) {
+          <div class="section-block">
+            <div class="section-subtitle">当前阶段</div>
+            <div class="option-grid compact">
+              @for (option of jobStageOptions; track option) {
+                <button type="button" class="option-pill" [class.selected]="profile.jobStage === option" (click)="selectJobStage(option)">
+                  {{ option }}
+                </button>
+              }
+            </div>
+            <div class="section-subtitle">当前困难</div>
+            <div class="option-grid">
+              @for (option of painPointOptions; track option) {
+                <button type="button" class="option-card" [class.selected]="isSelected('painPoints', option)" (click)="toggle('painPoints', option)">
+                  <i></i>
+                  <span>{{ option }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (stepIndex === 5) {
+          <div class="section-block">
+            <div class="section-subtitle">希望 NeuOffer 帮你做什么？</div>
+            <div class="option-grid">
+              @for (option of recommendationOptions; track option) {
+                <button type="button" class="option-card" [class.selected]="isSelected('recommendationNeeds', option)" (click)="toggle('recommendationNeeds', option)">
+                  <i></i>
+                  <span>{{ option }}</span>
+                </button>
+              }
+            </div>
+            <div class="section-subtitle">偏好城市</div>
+            <div class="chip-cloud">
+              @for (option of cityOptions; track option) {
+                <button type="button" class="chip" [class.selected]="isSelected('preferredCities', option)" (click)="toggle('preferredCities', option)">{{ option }}</button>
+              }
+            </div>
+            <div class="section-subtitle">更看重</div>
+            <div class="chip-cloud">
+              @for (option of preferenceOptions; track option) {
+                <button type="button" class="chip" [class.selected]="isSelected('jobPreferences', option)" (click)="toggle('jobPreferences', option)">{{ option }}</button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (stepIndex === 6) {
+          <div class="summary-panel">
+            <div class="success-mark" aria-hidden="true"></div>
+            <h2>画像生成成功</h2>
+            <p>点击进入首页后，将保存画像并同步个人信息与简历基础资料。</p>
+            <div class="summary-grid">
+              <span><strong>身份</strong>{{ profile.grade || '待完善' }}</span>
+              <span><strong>专业</strong>{{ profile.major || '待完善' }}</span>
+              <span><strong>目标方向</strong>{{ summaryText(profile.targetPositions) }}</span>
+              <span><strong>当前阶段</strong>{{ profile.jobStage || '待完善' }}</span>
+              <span><strong>重点需求</strong>{{ summaryText(profile.recommendationNeeds) }}</span>
+              <span><strong>偏好城市</strong>{{ summaryText(profile.preferredCities) }}</span>
+            </div>
+          </div>
+        }
+      </section>
+
+      <footer class="flow-actions">
+        <button class="secondary-button" type="button" (click)="back()">上一步</button>
+        <div class="step-dots" aria-hidden="true">
+          @for (step of steps; track step.eyebrow; let i = $index) {
+            <span [class.active]="i === stepIndex"></span>
+          }
+        </div>
+        @if (stepIndex < steps.length - 1) {
+          <button class="primary-button" type="button" (click)="next()">下一步</button>
+        } @else {
+          <button class="primary-button" type="button" (click)="finish()">进入我的首页</button>
+        }
+      </footer>
+    </article>
+  }
+</section>

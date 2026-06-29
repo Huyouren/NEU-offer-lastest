@@ -15,11 +15,16 @@ import { JobsService } from '../services/jobs.service';
     } @else if (error) {
       <div class="status error">{{ error }}</div>
     } @else if (payload) {
-      <section class="page-head">
+      <section class="job-detail-hero">
         <div>
           <span class="badge">{{ payload.job.company_name }}</span>
           <h1 class="page-title">{{ payload.job.title }}</h1>
           <p class="page-subtitle">{{ payload.job.location }} · {{ payload.job.salary_range || '薪资面议' }}</p>
+          <div class="detail-tags">
+            <span>{{ payload.job.status === 'active' ? '开放投递' : payload.job.status }}</span>
+            <span>{{ payload.job.application_count || 0 }} 次投递</span>
+            <span>{{ payload.job.job_type }}</span>
+          </div>
         </div>
         <div class="toolbar compact">
           @if (canEdit(payload.job)) {
@@ -29,15 +34,27 @@ import { JobsService } from '../services/jobs.service';
         </div>
       </section>
 
-      <section class="grid grid-2">
-        <article class="card">
-          <h2>岗位描述</h2>
+      <section class="job-detail-grid">
+        <article class="card job-copy-card">
+          <div class="section-title">
+            <span>01</span>
+            <h2>岗位描述</h2>
+          </div>
           <p class="preline">{{ payload.job.description }}</p>
-          <h2>任职要求</h2>
+          <div class="section-title">
+            <span>02</span>
+            <h2>任职要求</h2>
+          </div>
           <p class="preline">{{ payload.job.requirements || '暂无补充要求' }}</p>
         </article>
-        <aside class="card">
-          <h2>投递岗位</h2>
+        <aside class="card apply-card">
+          <div class="apply-head">
+            <span class="company-avatar">{{ payload.job.company_name.slice(0, 1) }}</span>
+            <div>
+              <h2>投递岗位</h2>
+              <p>{{ payload.job.company_name }}</p>
+            </div>
+          </div>
           @if (!auth.isLoggedIn()) {
             <p class="muted">登录学生账号后即可投递。</p>
             <a class="btn btn-primary" routerLink="/login">去登录</a>
@@ -61,7 +78,10 @@ import { JobsService } from '../services/jobs.service';
       </section>
 
       <section class="card related">
-        <h2>相似岗位</h2>
+        <div class="section-title inline">
+          <span>03</span>
+          <h2>相似岗位</h2>
+        </div>
         <div class="grid grid-3">
           @for (job of payload.similar_jobs; track job.id) {
             <a class="mini-job" [routerLink]="['/jobs', job.id]">
@@ -77,10 +97,25 @@ import { JobsService } from '../services/jobs.service';
   `,
   styles: `
     .compact { margin: 0; }
-    .preline { white-space: pre-line; line-height: 1.8; }
+    .job-detail-hero { display: flex; justify-content: space-between; gap: 18px; align-items: start; margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-soft); }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .detail-tags span { padding: 6px 10px; border: 1px solid var(--line-soft); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 800; }
+    .job-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .job-copy-card, .apply-card { display: grid; gap: 14px; }
+    .section-title { display: flex; align-items: center; gap: 10px; }
+    .section-title.inline { margin-bottom: 12px; }
+    .section-title span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 900; }
+    .section-title h2 { margin: 0; }
+    .preline { margin-top: 0; white-space: pre-line; line-height: 1.9; color: #334155; }
+    .apply-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .apply-head h2 { margin: 0; }
+    .apply-head p { margin: 4px 0 0; color: var(--muted); }
+    .company-avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 8px; background: linear-gradient(135deg, #111827, var(--primary)); color: #fff; font-weight: 900; }
     .related { margin-top: 16px; }
-    .mini-job { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .mini-job { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+    .mini-job:hover { transform: translateY(-2px); border-color: rgba(31, 94, 255, .24); background: #fff; }
     .mini-job span { color: var(--muted); }
+    @media (max-width: 860px) { .job-detail-hero { flex-direction: column; } .job-detail-grid { grid-template-columns: 1fr; } }
   `,
 })
 export class JobDetailPage implements OnInit {

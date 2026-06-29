@@ -23,11 +23,13 @@ def apply(job_id):
     
     form = ApplicationForm()
     if form.validate_on_submit():
+        cover_letter = form.resume_text.data
+        if form.cover_letter.data:
+            cover_letter = f"{cover_letter}\n\n求职信：{form.cover_letter.data}"
         application = Application(
             user_id=current_user.id,
             job_id=job_id,
-            resume_text=form.resume_text.data,
-            cover_letter=form.cover_letter.data
+            cover_letter=cover_letter
         )
         db.session.add(application)
         db.session.commit()

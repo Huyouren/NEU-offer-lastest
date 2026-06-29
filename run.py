@@ -1,6 +1,9 @@
 from app import create_app, db
-from app.models import User, Job, Application
+from app.models import User, Job, Application, PointsAccount, UserBalance
+from app.services.company_demo_seed import ensure_company_console_demo_data
+from app.services.job_seed import HOT_JOB_SOURCE_NOTE, seed_hot_jobs
 from datetime import datetime, timedelta
+from pathlib import Path
 import sys
 import random
 
@@ -111,113 +114,114 @@ def generate_alumni_data(num=50):
                 f.write(f"        '{key}': '{value}',\n")
             f.write("    },\n")
         f.write("]\n")
-    print(f"✅ 生成 {num} 个学长案例")
+    print(f"[OK] 生成 {num} 个学长案例")
+
+
+def ensure_zero_value_accounts():
+    """补齐缺失的积分/余额账户，初始值统一为 0。"""
+    points_created = 0
+    balance_created = 0
+    for user in User.query.all():
+        if not user.points_account:
+            user.points_account = PointsAccount(balance=0, total_earned=0, total_spent=0, login_streak=0)
+            points_created += 1
+        if not user.balance_info:
+            user.balance_info = UserBalance(balance=0, total_recharged=0, total_spent=0, vip_level=0)
+            balance_created += 1
+    if points_created or balance_created:
+        db.session.commit()
+    return {"points": points_created, "balances": balance_created}
+
 
 def init_test_data():
     """初始化测试数据"""
     with app.app_context():
         print("=" * 50)
-        print("🚀 开始创建测试数据...")
+        print("开始创建测试数据...")
         print("=" * 50)
+
+        existing_student_ids = {
+            student_id
+            for (student_id,) in db.session.query(User.student_id).filter(User.student_id.isnot(None)).all()
+            if student_id
+        }
+
+        def reserve_student_id(preferred: str) -> str:
+            if preferred not in existing_student_ids:
+                existing_student_ids.add(preferred)
+                return preferred
+
+            try:
+                candidate = int(preferred) + 1
+            except (TypeError, ValueError):
+                candidate = 20240001
+
+            while str(candidate) in existing_student_ids:
+                candidate += 1
+
+            reserved = str(candidate)
+            existing_student_ids.add(reserved)
+            return reserved
+
+        def upsert_user(username, email, role, password, **fields):
+            user = User.query.filter_by(username=username).first()
+            if not user:
+                user = User(username=username, email=email, role=role)
+                db.session.add(user)
+
+            user.email = email
+            user.role = role
+            user.set_password(password)
+
+            student_id = fields.pop('student_id', None)
+            if student_id and not user.student_id:
+                user.student_id = reserve_student_id(student_id)
+
+            for key, value in fields.items():
+                setattr(user, key, value)
+
+            if user.student_id:
+                existing_student_ids.add(user.student_id)
+            if not user.points_account:
+                user.points_account = PointsAccount(balance=0, total_earned=0, total_spent=0, login_streak=0)
+            if not user.balance_info:
+                user.balance_info = UserBalance(balance=0, total_recharged=0, total_spent=0, vip_level=0)
+            return user
         
         # 1. 创建用户账号
         users_created = []
-        
-        if not User.query.filter_by(username='admin').first():
-            admin = User(username='admin', email='admin@neu.edu.cn', role='admin', 
-                        real_name='系统管理员', is_verified=True)
-            admin.set_password('admin123')
-            db.session.add(admin)
-            users_created.append("管理员: admin / admin123")
-        
-        if not User.query.filter_by(username='student1').first():
-            s1 = User(username='student1', email='student1@neu.edu.cn', role='student',
-                     real_name='张三', student_id='20210001', major='计算机科学与技术', 
-                     grade='2021', is_verified=True)
-            s1.set_password('123456')
-            db.session.add(s1)
-            users_created.append("学生1: student1 / 123456")
-        
-        if not User.query.filter_by(username='student2').first():
-            s2 = User(username='student2', email='student2@neu.edu.cn', role='student',
-                     real_name='李四', student_id='20220002', major='软件工程',
-                     grade='2022', is_verified=True)
-            s2.set_password('123456')
-            db.session.add(s2)
-            users_created.append("学生2: student2 / 123456")
-        
-        if not User.query.filter_by(username='student3').first():
-            s3 = User(username='student3', email='student3@neu.edu.cn', role='student',
-                     real_name='王五', student_id='20230003', major='人工智能',
-                     grade='2023', is_verified=True)
-            s3.set_password('123456')
-            db.session.add(s3)
-            users_created.append("学生3: student3 / 123456")
-        
-        if not User.query.filter_by(username='huawei').first():
-            c1 = User(username='huawei', email='hr@huawei.com', role='company',
-                     company_name='华为技术有限公司', 
-                     company_description='全球领先的ICT基础设施和智能终端提供商', is_verified=True)
-            c1.set_password('123456')
-            db.session.add(c1)
-            users_created.append("企业1: huawei / 123456")
-        
-        if not User.query.filter_by(username='tencent').first():
-            c2 = User(username='tencent', email='hr@tencent.com', role='company',
-                     company_name='腾讯科技有限公司',
-                     company_description='以技术丰富互联网用户的生活', is_verified=True)
-            c2.set_password('123456')
-            db.session.add(c2)
-            users_created.append("企业2: tencent / 123456")
-        
-        if not User.query.filter_by(username='alibaba').first():
-            c3 = User(username='alibaba', email='hr@alibaba.com', role='company',
-                     company_name='阿里巴巴集团',
-                     company_description='让天下没有难做的生意', is_verified=True)
-            c3.set_password('123456')
-            db.session.add(c3)
-            users_created.append("企业3: alibaba / 123456")
-        
+
+        ensured_users = [
+            ("管理员", upsert_user('admin', 'admin@neu.edu.cn', 'admin', 'admin123', real_name='系统管理员', is_verified=True)),
+            ("学生", upsert_user('student', 'student@neu.edu.cn', 'student', '123456', real_name='学生账号', student_id='20210001', major='计算机科学与技术', grade='2021', is_verified=True)),
+            ("学生1", upsert_user('student1', 'student1@neu.edu.cn', 'student', '123456', real_name='张三', student_id='20241001', major='计算机科学与技术', grade='2021', is_verified=True)),
+            ("学生2", upsert_user('student2', 'student2@neu.edu.cn', 'student', '123456', real_name='李四', student_id='20241002', major='软件工程', grade='2022', is_verified=True)),
+            ("学生3", upsert_user('student3', 'student3@neu.edu.cn', 'student', '123456', real_name='王五', student_id='20241003', major='人工智能', grade='2023', is_verified=True)),
+            ("企业", upsert_user('company', 'hr@company.com', 'company', '123456', company_name='测试科技有限公司', company_description='用于登录测试的企业账号', is_verified=True)),
+            ("企业1", upsert_user('huawei', 'hr@huawei.com', 'company', '123456', company_name='华为技术有限公司', company_description='全球领先的ICT基础设施和智能终端提供商', is_verified=True)),
+            ("企业2", upsert_user('tencent', 'hr@tencent.com', 'company', '123456', company_name='腾讯科技有限公司', company_description='以技术丰富互联网用户的生活', is_verified=True)),
+            ("企业3", upsert_user('alibaba', 'hr@alibaba.com', 'company', '123456', company_name='阿里巴巴集团', company_description='让天下没有难做的生意', is_verified=True)),
+        ]
+
         db.session.commit()
-        for u in users_created:
-            print(f"✅ 创建 {u}")
+        for label, user in ensured_users:
+            print(f"[OK] 保障 {label}: {user.username} / {'admin123' if user.username == 'admin' else '123456'}")
+        account_stats = ensure_zero_value_accounts()
+        print(f"[OK] 0 初始账户已补齐：积分账户 +{account_stats['points']}，余额账户 +{account_stats['balances']}")
 
         # 2. 批量生成岗位数据
         company_user = User.query.filter_by(username='huawei').first()
         company_user2 = User.query.filter_by(username='tencent').first()
         
-        if Job.query.count() < 10:
-            print("\n生成岗位数据...")
-            jobs_created = 0
-            for i in range(50):
-                category = random.choice(list(JOB_TITLES.keys()))
-                title = random.choice(JOB_TITLES[category])
-                company = random.choice(COMPANIES)
-                location = random.choice(LOCATIONS)
-                job_type = random.choices(['fulltime', 'internship', 'parttime'], weights=[60, 35, 5])[0]
-                salary = random.choice(SALARY_RANGES['internship'] if job_type == 'internship' else SALARY_RANGES['fulltime'])
-                
-                job = Job(
-                    title=title,
-                    company_name=company,
-                    job_type=job_type,
-                    location=location,
-                    salary_range=salary,
-                    description=generate_job_description(title, company),
-                    requirements=generate_job_requirements(),
-                    publisher_id=random.choice([company_user.id, company_user2.id]),
-                    status='active',
-                    created_at=datetime.now() - timedelta(days=random.randint(0, 30))
-                )
-                db.session.add(job)
-                jobs_created += 1
-            
-            db.session.commit()
-            print(f"✅ 生成 {jobs_created} 个岗位")
+        print("\n生成/补齐热门岗位数据...")
+        jobs_created = seed_hot_jobs(minimum=60)
+        print(f"[OK] 热门岗位数据已就绪，新增 {jobs_created} 个岗位")
+        print(f"[INFO] {HOT_JOB_SOURCE_NOTE}")
         
         # 3. 创建投递记录
         student1 = User.query.filter_by(username='student1').first()
         student2 = User.query.filter_by(username='student2').first()
+        student3 = User.query.filter_by(username='student3').first()
         
         if Application.query.count() == 0:
             jobs = Job.query.limit(5).all()
@@ -227,7 +231,7 @@ def init_test_data():
                     app_record = Application(
                         user_id=student1.id,
                         job_id=job.id,
-                        resume_text=f'我是东北大学计算机专业学生，对{job.title}岗位非常感兴趣。',
+                        cover_letter=f'我是东北大学计算机专业学生，对{job.title}岗位非常感兴趣。',
                         status=status
                     )
                     db.session.add(app_record)
@@ -237,24 +241,31 @@ def init_test_data():
                     app_record = Application(
                         user_id=student2.id,
                         job_id=job.id,
-                        resume_text=f'我是软件工程专业学生，希望应聘{job.title}。',
+                        cover_letter=f'我是软件工程专业学生，希望应聘{job.title}。',
                         status='pending'
                     )
                     db.session.add(app_record)
             
             db.session.commit()
-            print("✅ 创建投递记录")
+            print("[OK] 创建投递记录")
+
+        demo_stats = ensure_company_console_demo_data(company_user, [student1, student2, student3])
+        print(f"[OK] 企业工作台演示数据已就绪：{demo_stats['jobs']} 个岗位，新增 {demo_stats['created_applications']} 条申请")
         
         # 4. 生成学长去向数据
-        generate_alumni_data(50)
+        if Path('app/data/alumni_data.py').exists():
+            print("[OK] 学长去向数据文件已存在")
+        else:
+            generate_alumni_data(50)
         
         print("\n" + "=" * 50)
-        print("✅ 测试数据创建完成！")
+        print("[OK] 测试数据创建完成！")
         print("=" * 50)
         print("\n测试账号：")
         print("管理员: admin / admin123")
-        print("学生: student1 / 123456, student2 / 123456, student3 / 123456")
-        print("企业: huawei / 123456, tencent / 123456, alibaba / 123456")
+        print("学生端: student1 / 123456")
+        print("企业端: huawei / 123456")
+        print("补充账号: student2 / 123456, student3 / 123456, tencent / 123456, alibaba / 123456")
         print("=" * 50)
 
 if __name__ == '__main__':
@@ -262,7 +273,9 @@ if __name__ == '__main__':
         if sys.argv[1] == 'init':
             with app.app_context():
                 db.create_all()
-                print("✅ 数据库表创建成功！")
+                seed_hot_jobs(minimum=60)
+                print("[OK] 数据库表创建成功！")
+                print("[OK] 热门岗位种子数据已写入数据库！")
         elif sys.argv[1] == 'test':
             with app.app_context():
                 db.create_all()
@@ -273,4 +286,4 @@ if __name__ == '__main__':
             print("  python run.py init     # 初始化数据库")
             print("  python run.py test     # 创建测试数据")
     else:
-        app.run(debug=True, host='0.0.0.0', port=5000)
+        app.run(debug=True, use_reloader=False, host='0.0.0.0', port=5000)

@@ -8,16 +8,24 @@ import { AlumniService } from '../services/alumni.service';
   selector: 'app-alumni-manage-page',
   imports: [ReactiveFormsModule],
   template: `
-    <section class="page-head">
+    <section class="manage-hero">
       <div>
+        <span class="badge">ADMIN DATASET</span>
         <h1 class="page-title">学长去向管理</h1>
-        <p class="page-subtitle">维护毕业去向、职位、城市和经验说明。</p>
+        <p class="page-subtitle">维护毕业去向、职位、城市和经验说明，让校友路径库保持可信。</p>
+      </div>
+      <div class="manage-stats">
+        <span><strong>{{ records.length }}</strong> 条记录</span>
+        <span><strong>{{ editingId ? '编辑中' : '新增' }}</strong> 模式</span>
       </div>
     </section>
 
-    <section class="grid grid-2">
+    <section class="manage-grid">
       <form class="card manage-form" [formGroup]="form" (ngSubmit)="save()">
-        <h2>{{ editingId ? '编辑记录' : '新增记录' }}</h2>
+        <div class="panel-title">
+          <h2>{{ editingId ? '编辑记录' : '新增记录' }}</h2>
+          <span>{{ editingId ? 'ID #' + editingId : 'New' }}</span>
+        </div>
         <div class="grid grid-2">
           <label class="field"><span>姓名</span><input class="control" formControlName="name" /></label>
           <label class="field"><span>学号</span><input class="control" formControlName="student_id" /></label>
@@ -38,8 +46,11 @@ import { AlumniService } from '../services/alumni.service';
         </div>
       </form>
 
-      <div class="card">
-        <h2>记录列表</h2>
+      <div class="card records-card">
+        <div class="panel-title">
+          <h2>记录列表</h2>
+          <span>{{ records.length }} records</span>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -66,9 +77,19 @@ import { AlumniService } from '../services/alumni.service';
     </section>
   `,
   styles: `
-    .manage-form { display: grid; gap: 10px; }
+    .manage-hero { display: flex; justify-content: space-between; gap: 18px; align-items: end; margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-soft); }
+    .manage-stats { display: flex; gap: 10px; }
+    .manage-stats span { display: grid; min-width: 104px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 12px; }
+    .manage-stats strong { color: var(--text); font-size: 18px; }
+    .manage-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+    .manage-form { display: grid; gap: 14px; }
+    .panel-title { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .panel-title h2 { margin: 0; }
+    .panel-title span { color: var(--muted); font-size: 12px; font-weight: 850; }
+    .records-card { overflow: hidden; }
     .compact { margin: 0; }
-    .actions { display: flex; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    @media (max-width: 980px) { .manage-hero { align-items: flex-start; flex-direction: column; } .manage-grid { grid-template-columns: 1fr; } .manage-stats { flex-wrap: wrap; } }
   `,
 })
 export class AlumniManagePage implements OnInit {

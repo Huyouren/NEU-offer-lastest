@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>热门学校排行</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: #101828;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+    }
+    .rank { display: grid; gap: 8px; }
+    button {
+      display: grid;
+      grid-template-columns: 24px minmax(82px, 1fr) minmax(70px, 1.4fr) 42px;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 6px 8px;
+      border: 1px solid #dbe8ff;
+      border-radius: 10px;
+      background: #fff;
+      color: #344054;
+      text-align: left;
+      font-weight: 850;
+    }
+    button.active,
+    button:hover { background: #eef6ff; border-color: #8db5ff; }
+    em {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf2ff;
+      color: #145dff;
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 950;
+    }
+    i { height: 8px; overflow: hidden; border-radius: 999px; background: #eaf1fb; }
+    b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2563eb, #10b981); }
+    small { color: #667085; font-size: 11px; }
+    strong:last-child { text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="rank" id="rank"></div>
+  <script>
+    const schools = [
+      ['清华大学', 256, '48.6%', 100],
+      ['浙江大学', 198, '45.1%', 77],
+      ['北京大学', 186, '43.7%', 73],
+      ['上海交通大学', 162, '41.9%', 63],
+      ['复旦大学', 128, '39.8%', 50],
+      ['东北大学', 96, '46.3%', 38]
+    ];
+    const root = document.getElementById('rank');
+    schools.forEach((school, index) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.innerHTML = `<em>${index + 1}</em><span><strong>${school[0]}</strong><br><small>通过率 ${school[2]}</small></span><i><b style="width:${school[3]}%"></b></i><strong>${school[1]}</strong>`;
+      row.addEventListener('click', () => {
+        document.querySelectorAll('button').forEach(item => item.classList.remove('active'));
+        row.classList.add('active');
+      });
+      root.appendChild(row);
+    });
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@ from app.api import api_bp
 from app.api.auth_utils import create_token, current_api_user, token_required
 from app.api.responses import error, success
 from app.api.serializers import serialize_user
-from app.models import User
+from app.models import PointsAccount, Resume, User, UserBalance
 
 
 @api_bp.route("/auth/register", methods=["POST"])
@@ -29,20 +29,16 @@ def register():
     if User.query.filter_by(email=email).first():
         return error("邮箱已被注册", 400)
 
-    user = User(username=username, email=email, role=role)
+    user = User(username=username, email=email, role=role, is_verified=False)
     user.set_password(password)
-    if role == "student":
-        user.real_name = data.get("real_name")
-        user.student_id = data.get("student_id")
-        user.major = data.get("major")
-        user.grade = data.get("grade")
-        user.is_verified = True
-    else:
-        user.company_name = data.get("company_name")
-        user.company_description = data.get("company_description")
-        user.is_verified = False
-
     db.session.add(user)
+    db.session.flush()
+
+    db.session.add(PointsAccount(user_id=user.id, balance=0, total_earned=0, total_spent=0, login_streak=0))
+    db.session.add(UserBalance(user_id=user.id, balance=0, total_recharged=0, total_spent=0, vip_level=0))
+    if role == "student":
+        db.session.add(Resume(user_id=user.id))
+
     db.session.commit()
     token = create_token(user)
     return success({"user": serialize_user(user), "token": token}, "注册成功", 201)
@@ -59,7 +55,10 @@ def login():
         return error("用户名或密码错误", 401)
 
     token = create_token(user)
-    return success({"user": serialize_user(user), "token": token}, "登录成功")
+    return success(
+        {"user": serialize_user(user), "token": token, "points_reward": {"awarded": False, "points": 0}},
+        "登录成功",
+    )
 
 
 @api_bp.route("/auth/me", methods=["GET"])

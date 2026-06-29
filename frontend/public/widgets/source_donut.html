@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>投递来源 Donut</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+      color: #101828;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .donut {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: conic-gradient(#2563eb 0 35.6%, #10b981 35.6% 59.9%, #8b5cf6 59.9% 80%, #f59e0b 80% 92.5%, #94a3b8 92.5% 100%);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, .16);
+    }
+    .donut::after {
+      content: '';
+      position: absolute;
+      inset: 27px;
+      border-radius: inherit;
+      background: #fff;
+    }
+    .center {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .center strong { font-size: 22px; }
+    .center span { color: #667085; font-size: 12px; font-weight: 800; }
+    .legend {
+      display: grid;
+      gap: 7px;
+    }
+    button {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) 54px;
+      gap: 8px;
+      align-items: center;
+      min-height: 28px;
+      border: 1px solid #dbe8ff;
+      border-radius: 10px;
+      background: #fff;
+      color: #344054;
+      font-weight: 850;
+      text-align: left;
+    }
+    button.active {
+      border-color: #8db5ff;
+      background: #eef6ff;
+    }
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color);
+    }
+    small { color: #667085; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="donut">
+      <div class="center"><strong id="value">35.6%</strong><span id="label">宣讲会</span></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <script>
+    const sources = [
+      { name: '宣讲会', percent: 35.6, color: '#2563eb', detail: '投递 4,572，面试率 29.4%，Offer 率 61.8%' },
+      { name: '校招计划', percent: 24.3, color: '#10b981', detail: '投递 3,121，面试率 26.2%，Offer 率 59.6%' },
+      { name: '内推', percent: 20.1, color: '#8b5cf6', detail: '投递 2,581，面试率 38.5%，Offer 率 72.4%' },
+      { name: '猎头直聘', percent: 12.5, color: '#f59e0b', detail: '投递 1,606，面试率 31.7%，Offer 率 67.8%' },
+      { name: '官网投递', percent: 7.5, color: '#94a3b8', detail: '投递 966，面试率 18.9%，Offer 率 54.2%' }
+    ];
+    const legend = document.getElementById('legend');
+    const label = document.getElementById('label');
+    const value = document.getElementById('value');
+    sources.forEach((source, index) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = index === 0 ? 'active' : '';
+      row.style.setProperty('--color', source.color);
+      row.innerHTML = `<i></i><span>${source.name}<br><small>${source.detail}</small></span><strong>${source.percent}%</strong>`;
+      row.addEventListener('click', () => {
+        document.querySelectorAll('button').forEach(item => item.classList.remove('active'));
+        row.classList.add('active');
+        label.textContent = source.name;
+        value.textContent = source.percent + '%';
+      });
+      legend.appendChild(row);
+    });
+  </script>
+</body>
+</html>

@@ -21,7 +21,7 @@ export interface JobFormValue {
 export class JobsService {
   constructor(private readonly http: HttpClient) {}
 
-  list(filters: { keyword?: string; type?: string; location?: string; page?: number } = {}): Observable<ApiResponse<JobListPayload>> {
+  list(filters: { keyword?: string; type?: string; location?: string; page?: number; per_page?: number } = {}): Observable<ApiResponse<JobListPayload>> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {

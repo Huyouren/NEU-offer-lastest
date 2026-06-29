@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.hover-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  transform: translateY(-54px);
+  opacity: 0.18;
+  background: rgba(255, 255, 255, 0.18);
+  border-bottom-color: transparent;
+  box-shadow: none;
+  transition:
+    transform 0.32s cubic-bezier(.2, .8, .2, 1),
+    opacity 0.24s ease,
+    background 0.24s ease,
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.hover-topbar::before {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: min(180px, 34vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(20, 93, 255, 0.32);
+  content: "";
+  transform: translateX(-50%);
+  transition: width 0.24s ease, background 0.24s ease;
+}
+
+.hover-topbar .nav-links,
+.hover-topbar .account {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.24s ease;
+}
+
+.hover-topbar .brand {
+  transform: translateY(42px) scale(0.92);
+  transition: transform 0.28s cubic-bezier(.2, .8, .2, 1);
+}
+
+.hover-topbar:hover,
+.hover-topbar:focus-within {
+  transform: translateY(0);
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.62);
+  border-bottom-color: rgba(216, 222, 232, 0.5);
+  box-shadow: 0 14px 32px rgba(16, 24, 40, 0.04);
+}
+
+.hover-topbar:hover::before,
+.hover-topbar:focus-within::before {
+  width: min(560px, 72vw);
+  background: rgba(20, 93, 255, 0.18);
+}
+
+.hover-topbar:hover .nav-links,
+.hover-topbar:hover .account,
+.hover-topbar:focus-within .nav-links,
+.hover-topbar:focus-within .account {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.hover-topbar:hover .brand,
+.hover-topbar:focus-within .brand {
+  transform: translateY(0) scale(1);
+}
+
+.auth-landing.hover-topbar {
+  transform: none;
+  opacity: 1;
+}
+
+.auth-landing.hover-topbar .nav-links,
+.auth-landing.hover-topbar .account,
+.auth-landing.hover-topbar .brand {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.auth-landing.hover-topbar::before {
+  display: none;
+}
+
+.app-shell.student-console-shell {
+  width: 100%;
+  margin: 0;
+}
+
+.app-shell.company-console-shell {
+  width: 100%;
+  margin: 0;
+}
+
+.app-shell.admin-console-shell {
+  width: 100%;
+  margin: 0;
+}
+
+.profile-sync-toast {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 1100;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 14px 18px;
+  border: 1px solid rgba(190, 223, 255, 0.95);
+  border-radius: 18px;
+  color: #123b67;
+  font-size: 14px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 42px rgba(31, 94, 158, 0.16);
+  backdrop-filter: blur(16px);
+}

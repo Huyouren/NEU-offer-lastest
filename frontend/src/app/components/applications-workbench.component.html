@@ -1,0 +1,435 @@
+<section class="applications-workbench" (click)="closeMenu()">
+  @if (toast) {
+    <div class="toast" role="status">{{ toast }}</div>
+  }
+
+  <header class="page-header">
+    <div>
+      <h1>投递管理</h1>
+      <p>集中管理所有候选人投递，智能筛选，高效协同。</p>
+    </div>
+  </header>
+
+  <section class="kpi-grid" aria-label="投递关键指标">
+    @for (card of kpiCards; track card.label) {
+      <button class="kpi-card" [class.active]="selectedStatus === card.key" [class]="card.accent" type="button" (click)="selectKpi(card)">
+        <span class="kpi-title">{{ card.label }}</span>
+        <span class="kpi-icon" [attr.data-icon]="card.icon"></span>
+        <strong>{{ card.value | number }}</strong>
+        <small>较上月 {{ card.delta }}</small>
+        <svg viewBox="0 0 64 34" aria-hidden="true">
+          <polyline [attr.points]="sparklinePoints(card.spark)" />
+        </svg>
+      </button>
+    }
+  </section>
+
+  <section class="workbench-grid">
+    <main class="main-card">
+      <nav class="status-tabs" aria-label="投递状态">
+        @for (tab of tabs; track tab.value) {
+          <button type="button" [class.active]="selectedStatus === tab.value" (click)="selectStatus(tab.value)">
+            <span>{{ tab.label }}</span>
+            <em [class.warn]="tab.value === 'pending'">{{ tabCount(tab.value) | number }}</em>
+          </button>
+        }
+      </nav>
+
+      <section class="filter-panel">
+        <div class="filter-grid">
+          <label>
+            <span>职位</span>
+            <select [(ngModel)]="selectedJob" (ngModelChange)="applyFilters()">
+              @for (job of jobs; track job) {
+                <option [value]="job">{{ job }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>状态</span>
+            <select [(ngModel)]="selectedStatus" (ngModelChange)="selectStatus($event)">
+              @for (status of statusOptions; track status.value) {
+                <option [value]="status.value">{{ status.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>学校</span>
+            <select [(ngModel)]="selectedSchool" (ngModelChange)="applyFilters()">
+              @for (school of schools; track school) {
+                <option [value]="school">{{ school }}</option>
+              }
+            </select>
+          </label>
+          <label class="search-field">
+            <span>搜索</span>
+            <input [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="搜索候选人姓名、手机号、邮箱、学校等" />
+          </label>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="plain-btn" (click)="resetFilters()">重置</button>
+          <button type="button" class="primary-btn" (click)="openExport()">导出</button>
+          <button type="button" class="plain-btn batch-btn" [disabled]="!selectedIds.size" (click)="startBatch()">
+            批量操作
+          </button>
+        </div>
+
+        @if (activeFilterTags().length) {
+          <div class="filter-tags">
+            @for (tag of activeFilterTags(); track tag.key) {
+              <button type="button" (click)="removeFilter(tag.key)">
+                {{ tag.label }}
+                <span>×</span>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      @if (selectedIds.size) {
+        <section class="batch-bar">
+          <strong>已选择 {{ selectedIds.size }} 位候选人</strong>
+          <div>
+            <button type="button" (click)="startBatch('批量通过')">批量通过</button>
+            <button type="button" (click)="startBatch('批量安排面试')">批量安排面试</button>
+            <button type="button" (click)="startBatch('批量发送消息')">批量发送消息</button>
+            <button type="button" class="danger" (click)="startBatch('批量标记不合适')">批量标记不合适</button>
+            <button type="button" class="quiet" (click)="clearSelection()">取消选择</button>
+          </div>
+        </section>
+      }
+
+      <div class="table-toolbar">
+        <strong>共 {{ filteredCandidates().length | number }} 位候选人</strong>
+        <span>当前展示 {{ pagedCandidates().length }} 条，数据每 5 分钟同步</span>
+      </div>
+
+      @if (isLoading) {
+        <section class="skeleton-list" aria-label="加载中">
+          @for (item of [1, 2, 3, 4, 5]; track item) {
+            <div></div>
+          }
+        </section>
+      } @else {
+        <section class="candidate-table" aria-label="候选人投递列表">
+          <header class="table-head">
+            <label class="checkbox-cell">
+              <input type="checkbox" [checked]="isPageSelected()" (click)="$event.stopPropagation()" (change)="togglePageSelection($event)" />
+            </label>
+            <span>候选人</span>
+            <span>学校 / 专业</span>
+            <span>投递职位</span>
+            <span>匹配度</span>
+            <span>投递时间</span>
+            <span>状态</span>
+            <span>操作</span>
+          </header>
+
+          @for (candidate of pagedCandidates(); track candidate.id) {
+            <article class="table-row" (click)="openDrawer(candidate)">
+              <label class="checkbox-cell" (click)="$event.stopPropagation()">
+                <input type="checkbox" [checked]="selectedIds.has(candidate.id)" (change)="toggleSelect(candidate, $event)" />
+              </label>
+              <div class="candidate-cell">
+                <img [src]="candidate.avatar" [alt]="candidate.name" />
+                <div>
+                  <button type="button" class="link-name" (click)="openDrawer(candidate); $event.stopPropagation()">{{ candidate.name }}</button>
+                  <span class="tag-line">
+                    @for (tag of candidate.tags.slice(0, 2); track tag) {
+                      <em>{{ tag }}</em>
+                    }
+                  </span>
+                  <small>{{ candidate.email }}</small>
+                </div>
+              </div>
+              <div class="meta-cell">
+                <strong>{{ candidate.school }}</strong>
+                <small>{{ candidate.major }}</small>
+              </div>
+              <div class="meta-cell job">
+                <strong>{{ candidate.jobTitle }}</strong>
+                <small>{{ candidate.jobType }} · {{ candidate.jobCity }}</small>
+              </div>
+              <div class="match-cell">
+                <strong>{{ candidate.matchScore }}%</strong>
+                <span [class]="matchLevel(candidate.matchScore).className">{{ matchLevel(candidate.matchScore).label }}</span>
+              </div>
+              <small class="time-cell">{{ candidate.appliedAt }}</small>
+              <span class="status-pill" [class]="statusClass(candidate.status)">{{ statusLabel(candidate.status) }}</span>
+              <div class="row-actions">
+                <button type="button" title="查看简历" (click)="openDrawer(candidate); $event.stopPropagation()">CV</button>
+                <button type="button" title="AI 匹配分析" (click)="openAi(candidate, $event)">AI</button>
+                <button type="button" title="加入人才库" (click)="addToTalentPool(candidate, $event)">+</button>
+                <span class="more-wrap">
+                  <button type="button" title="更多操作" (click)="toggleMenu(candidate.id, $event)">...</button>
+                  @if (openMenuId === candidate.id) {
+                    <menu class="more-menu" (click)="$event.stopPropagation()">
+                      <button type="button" (click)="openDrawer(candidate)">查看详情</button>
+                      <button type="button" (click)="openInterview(candidate)">安排面试</button>
+                      <button type="button" (click)="addToTalentPool(candidate)">移入人才库</button>
+                      <button type="button" (click)="openMessage(candidate)">发送消息</button>
+                      <button type="button" (click)="changeCandidateStatus(candidate, 'passed')">标记为通过</button>
+                      <button type="button" (click)="openReject(candidate)">标记为不合适</button>
+                      <button type="button" (click)="showToast('备注入口已打开。')">添加备注</button>
+                      <button type="button" (click)="showToast('简历下载已开始。')">下载简历</button>
+                    </menu>
+                  }
+                </span>
+              </div>
+            </article>
+          } @empty {
+            <section class="empty-state">
+              <span></span>
+              <strong>暂无符合条件的候选人</strong>
+              <p>可以调整筛选条件，或点击重置查看全部投递。</p>
+              <button type="button" (click)="resetFilters()">重置筛选</button>
+            </section>
+          }
+        </section>
+      }
+
+      <footer class="pagination">
+        <span>当前筛选 {{ filteredCandidates().length | number }} 条 / 全部 {{ displayCount('all') | number }} 条</span>
+        <label>
+          每页
+          <select [ngModel]="pageSize" (ngModelChange)="setPageSize($event)">
+            @for (size of pageSizes; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+          条
+        </label>
+        <div class="pager">
+          <button type="button" aria-label="上一页" [disabled]="page === 1" (click)="setPage(page - 1)">‹</button>
+          @for (item of visiblePages(); track item) {
+            <button type="button" [class.active]="page === item" (click)="setPage(item)">{{ item }}</button>
+          }
+          <em>...</em>
+          <button type="button" [class.active]="page === totalPages()" (click)="setPage(totalPages())">{{ totalPages() }}</button>
+          <button type="button" aria-label="下一页" [disabled]="page === totalPages()" (click)="setPage(page + 1)">›</button>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="insight-panel">
+      <section class="insight-card delivery">
+        <header>
+          <h2>投递洞察</h2>
+          <button type="button" (click)="showToast('已跳转到招聘数据页面。')">查看全部分析</button>
+        </header>
+        <div class="delivery-body">
+          <button class="donut" type="button" (click)="applyHighMatchInsight()">
+            <strong>{{ resumeQualityScore() }}%</strong>
+            <span>简历质量</span>
+            <small>较上月 +5%</small>
+          </button>
+          <div class="insight-list">
+            <button type="button" (click)="applyHighMatchInsight()"><span>高匹配候选人</span><strong>{{ highMatchCandidates().length | number }}</strong></button>
+            <button type="button" (click)="selectStatus('interviewing')"><span>面试中候选人</span><strong>{{ displayCount('interviewing') | number }}</strong></button>
+            <button type="button" (click)="applyBacklogInsight()"><span>待处理池</span><strong>{{ backlogCandidates().length | number }}</strong><em>待筛选 + 待处理</em></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="insight-card suggestions">
+        <header>
+          <h2>AI 跟进建议</h2>
+          <span>智能推荐</span>
+        </header>
+        @for (suggestion of followSuggestions(); track suggestion.id) {
+          <button class="suggestion-row" type="button" [class.priority]="suggestion.priority" (click)="handleSuggestion(suggestion)">
+            <i [attr.data-icon]="suggestion.icon"></i>
+            <span>
+              <strong>{{ suggestion.title }}</strong>
+              <small>{{ suggestion.text }}</small>
+            </span>
+            <em>{{ suggestion.action }}</em>
+          </button>
+        }
+      </section>
+
+      <section class="insight-card quick">
+        <header>
+          <h2>快捷操作</h2>
+        </header>
+        <div class="quick-grid">
+          <button type="button" (click)="handleQuickAction('筛选')"><i data-icon="filter"></i><span>批量筛选</span></button>
+          <button type="button" (click)="handleQuickAction('消息')"><i data-icon="message"></i><span>发送消息</span></button>
+          <button type="button" (click)="handleQuickAction('面试')"><i data-icon="calendar"></i><span>安排面试</span></button>
+          <button type="button" (click)="handleQuickAction('导出')"><i data-icon="download"></i><span>导出简历</span></button>
+        </div>
+      </section>
+    </aside>
+  </section>
+
+  @if (selectedCandidate) {
+    <div class="drawer-mask" (click)="closeDrawer()"></div>
+    <aside class="candidate-drawer" role="dialog" aria-modal="true" aria-label="候选人详情" (click)="$event.stopPropagation()">
+      <button class="drawer-close" type="button" aria-label="关闭" (click)="closeDrawer()">×</button>
+      <section class="drawer-profile">
+        <img [src]="selectedCandidate.avatar" [alt]="selectedCandidate.name" />
+        <div>
+          <h2>{{ selectedCandidate.name }}</h2>
+          <p>{{ selectedCandidate.school }} / {{ selectedCandidate.major }}</p>
+          <span>{{ selectedCandidate.jobTitle }}</span>
+        </div>
+      </section>
+
+      <div class="drawer-score">
+        <strong>{{ selectedCandidate.matchScore }}%</strong>
+        <span>综合匹配度</span>
+        <em [class]="statusClass(selectedCandidate.status)">{{ statusLabel(selectedCandidate.status) }}</em>
+      </div>
+
+      <section class="drawer-section ai-summary">
+        <h3>AI 匹配摘要</h3>
+        <div class="score-grid">
+          <span><b>{{ selectedCandidate.matchScore }}%</b>综合匹配</span>
+          <span><b>88%</b>技能匹配</span>
+          <span><b>76%</b>经历匹配</span>
+          <span><b>92%</b>学校背景</span>
+          <span><b>71%</b>岗位稳定性</span>
+        </div>
+        <p>该候选人具备较强的后端研发基础，项目经历与岗位要求匹配度较高，建议优先进入技术面试环节。</p>
+      </section>
+
+      <section class="drawer-section split-list">
+        <div>
+          <h3>简历亮点</h3>
+          @for (item of selectedCandidate.highlights; track item) {
+            <p>{{ item }}</p>
+          }
+        </div>
+        <div>
+          <h3>风险提示</h3>
+          @for (item of selectedCandidate.risks; track item) {
+            <p>{{ item }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <h3>投递时间线</h3>
+        <div class="timeline">
+          @for (item of selectedCandidate.timeline; track item.time + item.action) {
+            <article>
+              <time>{{ item.time }}</time>
+              <strong>{{ item.action }}</strong>
+              <span>{{ item.operator }}</span>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="drawer-section status-update">
+        <h3>改变候选人状态</h3>
+        <div>
+          <button type="button" (click)="changeCandidateStatus(selectedCandidate, 'passed')">通过筛选</button>
+          <button type="button" (click)="openInterview(selectedCandidate)">安排面试</button>
+          <button type="button" (click)="openMessage(selectedCandidate)">发送消息</button>
+          <button type="button" class="danger" (click)="openReject(selectedCandidate)">标记不合适</button>
+          <button type="button" (click)="addToTalentPool(selectedCandidate)">加入人才库</button>
+        </div>
+      </section>
+    </aside>
+  }
+
+  @if (insightDetail) {
+    <div class="modal-mask" (click)="insightDetail = null"></div>
+    <section class="mini-drawer" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <button type="button" aria-label="关闭" (click)="insightDetail = null">×</button>
+      <h2>{{ insightDetail.title }}</h2>
+      <p>{{ insightDetail.reason }}</p>
+      <dl>
+        <div><dt>问题原因</dt><dd>{{ insightDetail.reason }}</dd></div>
+        <div><dt>影响范围</dt><dd>{{ insightDetail.impact }}</dd></div>
+        <div><dt>推荐操作</dt><dd>{{ insightDetail.action }}</dd></div>
+        <div><dt>预计收益</dt><dd>{{ insightDetail.benefit }}</dd></div>
+      </dl>
+    </section>
+  }
+
+  @if (modal) {
+    <div class="modal-mask" (click)="closeModal()"></div>
+    <section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" aria-label="关闭" (click)="closeModal()">×</button>
+
+      @if (modal === 'ai' && aiCandidate) {
+        <h2>AI 匹配分析</h2>
+        <p class="modal-subtitle">{{ aiCandidate.name }} · {{ aiCandidate.jobTitle }}</p>
+        <div class="ai-grade">
+          <strong>{{ aiCandidate.matchScore }}%</strong>
+          <span>{{ matchLevel(aiCandidate.matchScore).label }}</span>
+        </div>
+        <div class="analysis-list">
+          <article><b>技能匹配</b><span>Java / Python 基础扎实，核心技能覆盖岗位要求 88%。</span></article>
+          <article><b>项目经历</b><span>有后端服务、数据处理或算法项目经验，但项目深度仍需面试验证。</span></article>
+          <article><b>学历专业</b><span>{{ aiCandidate.school }} {{ aiCandidate.major }}，专业背景与岗位方向一致。</span></article>
+          <article><b>风险提示</b><span>实习经历较少，长期到岗意愿和城市意向建议继续确认。</span></article>
+          <article><b>推荐动作</b><span>建议进入技术面，面试重点关注系统设计、项目复盘和协作边界。</span></article>
+        </div>
+        <footer><button type="button" class="primary-btn" (click)="openInterview(aiCandidate)">安排面试</button></footer>
+      }
+
+      @if (modal === 'interview') {
+        <h2>安排面试</h2>
+        <p class="modal-subtitle">提交后候选人状态将同步为“面试中”。</p>
+        <div class="form-grid">
+          <label><span>面试类型</span><select [(ngModel)]="interviewDraft.type"><option>一面</option><option>二面</option><option>HR 面</option><option>终面</option></select></label>
+          <label><span>面试官</span><input [(ngModel)]="interviewDraft.interviewer" /></label>
+          <label><span>面试时间</span><input type="datetime-local" [(ngModel)]="interviewDraft.time" /></label>
+          <label><span>面试方式</span><select [(ngModel)]="interviewDraft.mode"><option>线上</option><option>线下</option></select></label>
+          <label class="full"><span>会议链接</span><input [(ngModel)]="interviewDraft.link" /></label>
+          <label class="full"><span>备注</span><textarea [(ngModel)]="interviewDraft.note"></textarea></label>
+          <label class="check full"><input type="checkbox" [(ngModel)]="interviewDraft.notify" /> 通知候选人</label>
+        </div>
+        <footer><button type="button" class="plain-btn" (click)="closeModal()">取消</button><button type="button" class="primary-btn" (click)="submitInterview()">提交安排</button></footer>
+      }
+
+      @if (modal === 'message') {
+        <h2>发送消息</h2>
+        <p class="modal-subtitle">选择模板后可以编辑消息内容。</p>
+        <div class="template-row">
+          @for (template of templates; track template) {
+            <button type="button" [class.active]="messageDraft.template === template" (click)="updateMessageTemplate(template)">{{ template }}</button>
+          }
+        </div>
+        <label class="message-editor">
+          <span>消息内容</span>
+          <textarea [(ngModel)]="messageDraft.content"></textarea>
+        </label>
+        <footer><button type="button" class="plain-btn" (click)="closeModal()">取消</button><button type="button" class="primary-btn" (click)="submitMessage()">发送</button></footer>
+      }
+
+      @if (modal === 'reject') {
+        <h2>标记不合适</h2>
+        <p class="modal-subtitle">请选择原因，提交后状态会更新为“不合适”。</p>
+        <div class="reason-list">
+          @for (reason of rejectReasons; track reason) {
+            <label><input type="radio" name="rejectReason" [value]="reason" [(ngModel)]="rejectReason" /> {{ reason }}</label>
+          }
+        </div>
+        <footer><button type="button" class="plain-btn" (click)="closeModal()">取消</button><button type="button" class="danger-btn" (click)="submitReject()">确认标记</button></footer>
+      }
+
+      @if (modal === 'export') {
+        <h2>导出候选人</h2>
+        <p class="modal-subtitle">可以导出当前筛选结果、全部候选人或简历附件。</p>
+        <div class="export-list">
+          <button type="button" (click)="exportData('导出当前筛选候选人')">导出当前筛选候选人</button>
+          <button type="button" (click)="exportData('导出全部候选人')">导出全部候选人</button>
+          <button type="button" (click)="exportData('导出简历附件')">导出简历附件</button>
+          <button type="button" (click)="exportData('导出 Excel')">导出 Excel</button>
+          <button type="button" (click)="exportData('导出 PDF')">导出 PDF</button>
+        </div>
+      }
+
+      @if (modal === 'batchConfirm') {
+        <h2>确认{{ pendingBatchAction }}</h2>
+        <p class="modal-subtitle">将对已选择的 {{ selectedIds.size }} 位候选人执行操作，请确认。</p>
+        <footer><button type="button" class="plain-btn" (click)="closeModal()">取消</button><button type="button" class="primary-btn" (click)="confirmBatchAction()">确认</button></footer>
+      }
+    </section>
+  }
+</section>

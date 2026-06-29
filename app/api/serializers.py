@@ -116,3 +116,63 @@ def serialize_alumni(record):
         "created_at": iso(record.created_at),
         "updated_at": iso(record.updated_at),
     }
+
+
+def serialize_points_account(account):
+    return {
+        "id": account.id,
+        "user_id": account.user_id,
+        "balance": account.balance,
+        "total_earned": account.total_earned,
+        "total_spent": account.total_spent,
+        "login_streak": account.login_streak,
+        "last_login_reward_date": account.last_login_reward_date.isoformat() if account.last_login_reward_date else None,
+        "created_at": iso(account.created_at),
+        "updated_at": iso(account.updated_at),
+    }
+
+
+def serialize_points_transaction(transaction):
+    return {
+        "id": transaction.id,
+        "user_id": transaction.user_id,
+        "type": transaction.type,
+        "action": transaction.action,
+        "points": transaction.points,
+        "balance_after": transaction.balance_after,
+        "description": transaction.description,
+        "created_at": iso(transaction.created_at),
+    }
+
+
+def serialize_points_product(product):
+    return {
+        "id": product.id,
+        "name": product.name,
+        "description": product.description,
+        "points_price": product.points_price,
+        "stock": product.stock,
+        "image_url": product.image_url or "",
+        "category": product.category,
+        "is_active": product.is_active,
+        "created_at": iso(product.created_at),
+        "updated_at": iso(product.updated_at),
+    }
+
+
+def serialize_points_order(order):
+    return {
+        "id": order.id,
+        "user_id": order.user_id,
+        "product_id": order.product_id,
+        "points_spent": order.points_spent,
+        "status": order.status,
+        "receiver_name": order.receiver_name,
+        "receiver_phone": order.receiver_phone,
+        "shipping_address": order.shipping_address,
+        "notes": order.notes,
+        "redeemed_at": iso(order.redeemed_at),
+        "created_at": iso(order.created_at),
+        "updated_at": iso(order.updated_at),
+        "product": serialize_points_product(order.product) if order.product else None,
+    }

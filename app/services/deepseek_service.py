@@ -2,8 +2,20 @@ import requests
 import json
 from flask import current_app
 
+
+DEEPSEEK_DEFAULT_API_BASE = "https://api.deepseek.com"
+DEEPSEEK_DEFAULT_MODEL = "deepseek-v4-flash"
+LEGACY_DEEPSEEK_MODELS = {"deepseek-chat", "deepseek-reasoner"}
+PLACEHOLDER_API_KEYS = {
+    "your-deepseek-api-key",
+    "your-deepseek-api-key-here",
+    "your-openai-api-key",
+    "your-ai-api-key",
+}
+
+
 class DeepSeekService:
-    """DeepSeek API 服务类"""
+    """DeepSeek chat completion service using the OpenAI-compatible API."""
     
     def __init__(self, api_key=None, api_base=None, model=None):
         """
@@ -18,20 +30,82 @@ class DeepSeekService:
         self.api_key = api_key
         self.api_base = api_base
         self.model = model
+        self.provider = "DeepSeek"
         self.max_tokens = 2000
         self.temperature = 0.7
     
     def _get_config(self):
         """获取配置信息"""
+        admin_config = {}
+        try:
+            from app.api.admin import load_ai_config
+            admin_config = load_ai_config(include_secret=True)
+        except Exception:
+            admin_config = {}
+
         if not self.api_key:
-            self.api_key = current_app.config.get('DEEPSEEK_API_KEY')
+            self.api_key = (
+                admin_config.get('api_key')
+                or current_app.config.get('AI_API_KEY')
+                or current_app.config.get('OPENAI_API_KEY')
+                or current_app.config.get('DEEPSEEK_API_KEY')
+            )
         if not self.api_base:
-            self.api_base = current_app.config.get('DEEPSEEK_API_BASE', 'https://api.deepseek.com/v1')
+            self.api_base = (
+                admin_config.get('api_base')
+                or current_app.config.get('AI_API_BASE')
+                or current_app.config.get('OPENAI_API_BASE')
+                or current_app.config.get('DEEPSEEK_API_BASE', DEEPSEEK_DEFAULT_API_BASE)
+            )
         if not self.model:
-            self.model = current_app.config.get('DEEPSEEK_MODEL', 'deepseek-chat')
+            self.model = (
+                admin_config.get('model')
+                or current_app.config.get('AI_MODEL')
+                or current_app.config.get('OPENAI_MODEL')
+                or current_app.config.get('DEEPSEEK_MODEL', DEEPSEEK_DEFAULT_MODEL)
+            )
         
-        self.max_tokens = current_app.config.get('AI_MAX_TOKENS', 2000)
-        self.temperature = current_app.config.get('AI_TEMPERATURE', 0.7)
+        self.max_tokens = admin_config.get('max_tokens') or current_app.config.get('AI_MAX_TOKENS', 2000)
+        self.temperature = admin_config.get('temperature') or current_app.config.get('AI_TEMPERATURE', 0.7)
+        self.provider = admin_config.get('provider') or current_app.config.get('AI_PROVIDER', 'DeepSeek')
+
+        self.api_base = self._normalize_api_base(self.api_base)
+        self.model = self._normalize_model(self.model)
+        self.api_key = (self.api_key or "").strip()
+
+    @staticmethod
+    def _normalize_api_base(api_base):
+        api_base = (api_base or DEEPSEEK_DEFAULT_API_BASE).strip().rstrip('/')
+        if api_base.endswith("/chat/completions"):
+            api_base = api_base[: -len("/chat/completions")].rstrip("/")
+        if api_base == "https://api.deepseek.com/v1":
+            return DEEPSEEK_DEFAULT_API_BASE
+        return api_base
+
+    @staticmethod
+    def _normalize_model(model):
+        model = (model or DEEPSEEK_DEFAULT_MODEL).strip()
+        if model in LEGACY_DEEPSEEK_MODELS:
+            return DEEPSEEK_DEFAULT_MODEL
+        return model
+
+    @staticmethod
+    def is_valid_api_key(api_key):
+        key = (api_key or "").strip()
+        return bool(key) and key not in PLACEHOLDER_API_KEYS
+
+    def has_valid_api_key(self):
+        self._get_config()
+        return self.is_valid_api_key(self.api_key)
+
+    def get_status(self):
+        self._get_config()
+        return {
+            "provider": self.provider or "DeepSeek",
+            "api_base": self.api_base,
+            "model": self.model,
+            "has_api_key": self.is_valid_api_key(self.api_key),
+        }
     
     def chat_completion(self, messages, stream=False):
         """
@@ -47,8 +121,8 @@ class DeepSeekService:
         # 获取配置
         self._get_config()
         
-        if not self.api_key or self.api_key == 'your-deepseek-api-key-here':
-            raise Exception("请先配置 DeepSeek API Key")
+        if not self.is_valid_api_key(self.api_key):
+            raise Exception("请先在管理员端或环境变量中配置大模型 API Key")
         
         url = f"{self.api_base}/chat/completions"
         
@@ -78,14 +152,19 @@ class DeepSeekService:
         except requests.exceptions.Timeout:
             raise Exception("AI 服务响应超时，请稍后重试")
         except requests.exceptions.HTTPError as e:
+            detail = ""
+            try:
+                detail = response.json().get("error", {}).get("message") or response.text
+            except Exception:
+                detail = response.text
             if response.status_code == 401:
-                raise Exception("API Key 无效，请检查配置")
+                raise Exception("API Key 无效，请检查大模型配置")
             elif response.status_code == 429:
                 raise Exception("API 调用次数超限，请稍后重试")
             else:
-                raise Exception(f"API 调用失败: {str(e)}")
+                raise Exception(f"大模型接口调用失败: {response.status_code} {detail or str(e)}")
         except requests.exceptions.RequestException as e:
-            current_app.logger.error(f"DeepSeek API 调用失败: {str(e)}")
+            current_app.logger.error(f"AI chat completion failed: {str(e)}")
             raise Exception(f"AI 服务暂时不可用: {str(e)}")
     
     def optimize_resume(self, resume_text):

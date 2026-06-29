@@ -15,6 +15,14 @@ load_dotenv()
 db = SQLAlchemy()
 login_manager = LoginManager()
 
+
+def _env(name, default=None):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    value = value.strip()
+    return value if value else default
+
 def create_app(config_name='default'):
     """应用工厂函数"""
     app = Flask(__name__)
@@ -23,8 +31,40 @@ def create_app(config_name='default'):
     app.config.from_object(config[config_name])
     
     # 从环境变量加载敏感配置
-    app.config['DEEPSEEK_API_KEY'] = os.getenv('DEEPSEEK_API_KEY', 'your-deepseek-api-key-here')
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', app.config.get('SECRET_KEY'))
+    app.config['DEEPSEEK_API_KEY'] = _env('DEEPSEEK_API_KEY', app.config.get('DEEPSEEK_API_KEY', ''))
+    app.config['DEEPSEEK_BASE_URL'] = _env(
+        'DEEPSEEK_BASE_URL',
+        _env('DEEPSEEK_API_BASE', app.config.get('DEEPSEEK_BASE_URL', app.config.get('DEEPSEEK_API_BASE', 'https://api.deepseek.com'))),
+    )
+    app.config['DEEPSEEK_API_BASE'] = app.config['DEEPSEEK_BASE_URL']
+    app.config['DEEPSEEK_DEFAULT_MODEL'] = _env(
+        'DEEPSEEK_DEFAULT_MODEL',
+        _env('DEEPSEEK_MODEL', app.config.get('DEEPSEEK_DEFAULT_MODEL', app.config.get('DEEPSEEK_MODEL', 'deepseek-v4-flash'))),
+    )
+    app.config['DEEPSEEK_PRO_MODEL'] = _env('DEEPSEEK_PRO_MODEL', app.config.get('DEEPSEEK_PRO_MODEL', 'deepseek-v4-pro'))
+    app.config['DEEPSEEK_MODEL'] = app.config['DEEPSEEK_DEFAULT_MODEL']
+    app.config['DEEPSEEK_TIMEOUT_MS'] = int(_env('DEEPSEEK_TIMEOUT_MS', str(app.config.get('DEEPSEEK_TIMEOUT_MS', 30000))))
+    app.config['DEEPSEEK_MAX_RETRY'] = int(_env('DEEPSEEK_MAX_RETRY', str(app.config.get('DEEPSEEK_MAX_RETRY', 1))))
+    app.config['OPENAI_API_KEY'] = _env('OPENAI_API_KEY', app.config.get('OPENAI_API_KEY', ''))
+    app.config['OPENAI_API_BASE'] = _env('OPENAI_API_BASE', app.config.get('OPENAI_API_BASE'))
+    app.config['OPENAI_MODEL'] = _env('OPENAI_MODEL', app.config.get('OPENAI_MODEL'))
+    app.config['AI_API_KEY'] = (
+        _env('AI_API_KEY')
+        or app.config.get('DEEPSEEK_API_KEY')
+        or app.config.get('OPENAI_API_KEY')
+        or app.config.get('AI_API_KEY', '')
+    )
+    app.config['AI_API_BASE'] = _env('AI_API_BASE', app.config.get('DEEPSEEK_BASE_URL') or app.config.get('AI_API_BASE'))
+    app.config['AI_MODEL'] = _env('AI_MODEL', app.config.get('DEEPSEEK_DEFAULT_MODEL') or app.config.get('AI_MODEL'))
+    app.config['AI_PROVIDER'] = _env('AI_PROVIDER', app.config.get('AI_PROVIDER') or 'DeepSeek')
+    app.config['AI_MAX_TOKENS'] = int(_env('AI_MAX_TOKENS', str(app.config.get('AI_MAX_TOKENS', 2000))))
+    app.config['AI_TEMPERATURE'] = float(_env('AI_TEMPERATURE', str(app.config.get('AI_TEMPERATURE', 0.7))))
+    app.config['SECRET_KEY'] = _env('SECRET_KEY', app.config.get('SECRET_KEY'))
+    if config_name != 'testing':
+        app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+            'DATABASE_URL',
+            app.config.get('SQLALCHEMY_DATABASE_URI'),
+        )
     
     # 初始化扩展
     db.init_app(app)
@@ -55,6 +95,7 @@ def create_app(config_name='default'):
     from app.dashboard import dashboard_bp
     from app.ai import ai_bp
     from app.api import api_bp
+    from app.api.ai_alias import api_alias_bp
     
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(main_bp)
@@ -63,6 +104,7 @@ def create_app(config_name='default'):
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
     app.register_blueprint(ai_bp, url_prefix='/ai')
     app.register_blueprint(api_bp)
+    app.register_blueprint(api_alias_bp)
 
     @app.errorhandler(HTTPException)
     def handle_api_http_error(exc):

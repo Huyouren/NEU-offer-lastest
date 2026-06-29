@@ -8,6 +8,7 @@ env/
 
 # Local secrets and databases
 .env
+instance/ai_model_config.json
 instance/*.db
 *.sqlite
 *.sqlite3

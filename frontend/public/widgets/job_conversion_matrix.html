@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位转化矩阵</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: #101828;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+    }
+    .matrix {
+      display: grid;
+      grid-template-columns: 140px repeat(4, 1fr);
+      gap: 6px;
+      min-width: 620px;
+    }
+    .cell {
+      min-height: 28px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #dbe8ff;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .head { background: #f8fbff; color: #667085; font-weight: 950; }
+    .heat {
+      text-align: center;
+      color: #0f172a;
+      background: color-mix(in srgb, #2563eb var(--heat), #eff6ff);
+      cursor: pointer;
+    }
+    .heat:hover { outline: 2px solid rgba(16, 185, 129, .28); }
+    .tip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eef6ff;
+      color: #475467;
+      font-size: 12px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="matrix" id="matrix"></div>
+  <div class="tip" id="tip">点击单元格查看岗位阶段转化。</div>
+  <script>
+    const jobs = [
+      ['AI Agent 开发工程师', [46.2, 31.8, 68.4, 86.2]],
+      ['自动驾驶感知算法工程师', [41.8, 27.4, 61.5, 82.1]],
+      ['云原生平台工程师', [39.5, 22.1, 58.3, 79.4]],
+      ['数据分析管培生', [52.6, 35.9, 70.2, 88.6]]
+    ];
+    const heads = ['岗位', '简历通过', '面试转化', 'Offer 接受', '到岗'];
+    const matrix = document.getElementById('matrix');
+    heads.forEach(head => {
+      const cell = document.createElement('div');
+      cell.className = 'cell head';
+      cell.textContent = head;
+      matrix.appendChild(cell);
+    });
+    jobs.forEach(job => {
+      const name = document.createElement('div');
+      name.className = 'cell';
+      name.textContent = job[0];
+      matrix.appendChild(name);
+      job[1].forEach((value, index) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cell heat';
+        cell.style.setProperty('--heat', Math.max(20, value) + '%');
+        cell.textContent = value + '%';
+        cell.addEventListener('click', () => {
+          document.getElementById('tip').textContent = `${job[0]} · ${heads[index + 1]}：${value}%，已定位可优化节点。`;
+        });
+        matrix.appendChild(cell);
+      });
+    });
+  </script>
+</body>
+</html>

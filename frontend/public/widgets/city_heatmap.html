@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>城市热力图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+      color: #101828;
+    }
+    .map {
+      position: relative;
+      height: 206px;
+      border: 1px solid #dbe8ff;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 72% 30%, #dbeafe, transparent 24%),
+        radial-gradient(circle at 58% 70%, #dcfce7, transparent 22%),
+        linear-gradient(135deg, #f8fbff, #ffffff);
+      overflow: hidden;
+    }
+    .city {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: var(--size);
+      height: var(--size);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: color-mix(in srgb, #2563eb var(--heat), #bfdbfe);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 950;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, .25);
+      cursor: pointer;
+    }
+    .city.active { outline: 3px solid rgba(16, 185, 129, .35); }
+    .panel {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #eef6ff;
+      color: #344054;
+      font-size: 12px;
+      line-height: 1.6;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="map" id="map"></div>
+  <div class="panel" id="panel">点击城市查看岗位数、投递量与平均转化率。</div>
+  <script>
+    const cities = [
+      { name: '北京', heat: 92, left: 56, top: 24, size: 58, jobs: 78, applications: '5,386', conversion: '31.8%' },
+      { name: '上海', heat: 74, left: 68, top: 48, size: 48, jobs: 52, applications: '3,596', conversion: '27.4%' },
+      { name: '深圳', heat: 64, left: 55, top: 72, size: 43, jobs: 41, applications: '2,826', conversion: '22.1%' },
+      { name: '杭州', heat: 56, left: 62, top: 60, size: 39, jobs: 34, applications: '2,112', conversion: '35.9%' },
+      { name: '广州', heat: 46, left: 46, top: 74, size: 34, jobs: 28, applications: '1,642', conversion: '26.8%' },
+      { name: '沈阳', heat: 38, left: 66, top: 16, size: 31, jobs: 23, applications: '1,086', conversion: '25.6%' }
+    ];
+    const map = document.getElementById('map');
+    const panel = document.getElementById('panel');
+    cities.forEach((city, index) => {
+      const node = document.createElement('button');
+      node.className = 'city' + (index === 0 ? ' active' : '');
+      node.type = 'button';
+      node.textContent = city.name;
+      node.style.left = city.left + '%';
+      node.style.top = city.top + '%';
+      node.style.setProperty('--size', city.size + 'px');
+      node.style.setProperty('--heat', city.heat + '%');
+      node.addEventListener('mouseenter', () => panel.textContent = `${city.name}：岗位 ${city.jobs} 个，投递 ${city.applications}，平均转化 ${city.conversion}。`);
+      node.addEventListener('click', () => {
+        document.querySelectorAll('.city').forEach(item => item.classList.remove('active'));
+        node.classList.add('active');
+        panel.textContent = `已筛选 ${city.name}，其他 KPI、图表与表格将联动刷新。`;
+      });
+      map.appendChild(node);
+    });
+  </script>
+</body>
+</html>

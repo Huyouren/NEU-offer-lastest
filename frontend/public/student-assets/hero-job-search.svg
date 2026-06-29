@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="720" fill="#F8FAFC"/>
+<circle cx="930" cy="140" r="86" fill="#38BDF8" opacity="0.18"/>
+<circle cx="170" cy="575" r="105" fill="#2563EB" opacity="0.10"/>
+<rect x="145" y="118" width="610" height="430" rx="30" fill="#fff" stroke="#E5E7EB" stroke-width="3"/>
+<rect x="195" y="175" width="500" height="72" rx="20" fill="#fff" stroke="#2563EB" stroke-width="4"/>
+<circle cx="238" cy="211" r="18" fill="none" stroke="#2563EB" stroke-width="6"/><path d="M251 224l24 24" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>
+<text x="305" y="223" font-family="Arial, sans-serif" font-size="28" fill="#94A3B8">Search jobs, companies, interns...</text>
+<g transform="translate(205 295)"><rect width="450" height="84" rx="18" fill="#F8FAFC" stroke="#E5E7EB"/><circle cx="43" cy="42" r="25" fill="#2563EB" opacity=".16"/><rect x="86" y="22" width="170" height="14" rx="7" fill="#111827" opacity=".9"/><rect x="86" y="50" width="280" height="12" rx="6" fill="#94A3B8"/><rect x="350" y="25" width="70" height="34" rx="17" fill="#2563EB"/></g>
+<g transform="translate(205 400)"><rect width="450" height="84" rx="18" fill="#F8FAFC" stroke="#E5E7EB"/><circle cx="43" cy="42" r="25" fill="#22C55E" opacity=".16"/><rect x="86" y="22" width="210" height="14" rx="7" fill="#111827" opacity=".9"/><rect x="86" y="50" width="240" height="12" rx="6" fill="#94A3B8"/><rect x="350" y="25" width="70" height="34" rx="17" fill="#22C55E"/></g>
+<g transform="translate(780 188)"><circle cx="165" cy="82" r="62" fill="#2563EB" opacity=".12"/><circle cx="165" cy="72" r="44" fill="#FDBA74"/><path d="M105 208c10-67 111-67 121 0" fill="#2563EB"/><rect x="40" y="237" width="260" height="170" rx="26" fill="#fff" stroke="#E5E7EB" stroke-width="3"/><rect x="79" y="277" width="182" height="18" rx="9" fill="#111827" opacity=".9"/><rect x="79" y="313" width="135" height="14" rx="7" fill="#94A3B8"/><rect x="79" y="348" width="180" height="38" rx="19" fill="#2563EB"/></g>
+<text x="145" y="622" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#111827">Recruitment Website Hero Illustration</text>
+<text x="145" y="665" font-family="Arial, sans-serif" font-size="24" fill="#64748B">Editable SVG · blue clean job-board style</text>
+</svg>

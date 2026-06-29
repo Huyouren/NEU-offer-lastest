@@ -1,5 +1,6 @@
-<header class="topbar">
-  <a class="brand" routerLink="/dashboard">
+@if (!isStudentConsole() && !isCompanyConsole() && !isAdminConsole() && !isAuthLanding()) {
+<header class="topbar hover-topbar" [class.auth-landing]="isAuthLanding()">
+  <a class="brand" [routerLink]="homeLink()">
     <span class="brand-mark">N</span>
     <span>
       <strong>NeuOffer</strong>
@@ -8,12 +9,28 @@
   </a>
 
   <nav class="nav-links">
-    <a routerLink="/dashboard" routerLinkActive="active">仪表盘</a>
+    @if (auth.hasRole('admin')) {
+      <a routerLink="/admin" routerLinkActive="active">仪表盘</a>
+    } @else if (auth.hasRole('student')) {
+      <a routerLink="/student" routerLinkActive="active">学生首页</a>
+    } @else if (auth.hasRole('company')) {
+      <a routerLink="/company" routerLinkActive="active">企业工作台</a>
+    }
     <a routerLink="/jobs" routerLinkActive="active">岗位</a>
+    @if (!auth.hasRole('company')) {
+      <a routerLink="/ai-assistant" routerLinkActive="active">小优助手</a>
+    }
+    <a routerLink="/resources" routerLinkActive="active">资源库</a>
+    @if (!auth.hasRole('company')) {
+      <a routerLink="/referrals" routerLinkActive="active">校友直推</a>
+    }
     <a routerLink="/posts" routerLinkActive="active">解忧小铺</a>
     <a routerLink="/alumni" routerLinkActive="active">学长去向</a>
-    @if (auth.isLoggedIn()) {
-      <a routerLink="/my-work" routerLinkActive="active">我的</a>
+    @if (auth.hasRole('student')) {
+      <a routerLink="/my-work" routerLinkActive="active">我的投递</a>
+      <a routerLink="/my-favorites" routerLinkActive="active">我的收藏</a>
+      <a routerLink="/my-resume" routerLinkActive="active">我的简历</a>
+      <a routerLink="/settings" routerLinkActive="active">设置中心</a>
     }
     @if (auth.hasRole('admin')) {
       <a routerLink="/alumni/manage" routerLinkActive="active">学长管理</a>
@@ -30,7 +47,21 @@
     }
   </div>
 </header>
+}
 
-<main class="app-shell">
+<main class="app-shell" [class.auth-shell]="isAuthLanding()" [class.student-console-shell]="isStudentConsole()" [class.company-console-shell]="isCompanyConsole()" [class.admin-console-shell]="isAdminConsole()">
   <router-outlet />
 </main>
+
+@if (showOnboarding) {
+  @defer (when showOnboarding) {
+    <app-user-profile-onboarding
+      (completed)="completeOnboarding()"
+      (dismissed)="dismissOnboarding()"
+    />
+  }
+}
+
+@if (onboardingToast) {
+  <div class="profile-sync-toast" role="status">{{ onboardingToast }}</div>
+}

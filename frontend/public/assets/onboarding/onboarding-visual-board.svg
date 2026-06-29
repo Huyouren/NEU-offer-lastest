@@ -1,0 +1,373 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">NeuOffer first-login onboarding visual asset board</title>
+  <desc id="desc">A clean blue and white SaaS style asset board for first-login user profile onboarding, with reusable UI illustrations and states.</desc>
+  <defs>
+    <linearGradient id="bgGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9fcff"/>
+      <stop offset="0.42" stop-color="#eef7ff"/>
+      <stop offset="1" stop-color="#f7fbff"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#52a7ff" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#7bdcff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8eeaff" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#9ed2ff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#f1f8ff" stop-opacity="0.86"/>
+    </linearGradient>
+    <linearGradient id="blueFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1478ff"/>
+      <stop offset="1" stop-color="#41c4ff"/>
+    </linearGradient>
+    <linearGradient id="softBlueFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dff0ff"/>
+      <stop offset="1" stop-color="#f4fbff"/>
+    </linearGradient>
+    <linearGradient id="mintFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c4fff1"/>
+      <stop offset="1" stop-color="#e9fff9"/>
+    </linearGradient>
+    <linearGradient id="warmFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2ca"/>
+      <stop offset="1" stop-color="#fffaf0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#2274c9" flood-opacity="0.12"/>
+    </filter>
+    <filter id="tinyShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#266ca8" flood-opacity="0.12"/>
+    </filter>
+    <filter id="lineGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#47b7ff" flood-opacity="0.42"/>
+    </filter>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#8bb9e4" stroke-opacity="0.13" stroke-width="1"/>
+    </pattern>
+    <style>
+      .board-title { font-family: "Inter", "Microsoft YaHei", Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #0f2f57; letter-spacing: 0; }
+      .board-subtitle { font-family: "Inter", "Microsoft YaHei", Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #6a87a7; letter-spacing: 0; }
+      .label { font-family: "Inter", "Microsoft YaHei", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #123b67; letter-spacing: 0; }
+      .small { font-family: "Inter", "Microsoft YaHei", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #5e7b9d; letter-spacing: 0; }
+      .mini { font-family: "Inter", "Microsoft YaHei", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #6f8aa7; letter-spacing: 0; }
+      .white-text { fill: #ffffff; }
+      .panel { fill: url(#cardGradient); stroke: #d7eaff; stroke-width: 1.3; filter: url(#softShadow); }
+      .sub-card { fill: rgba(255,255,255,0.82); stroke: #d9ecff; stroke-width: 1; filter: url(#tinyShadow); }
+      .thin-line { stroke: #b9d8f6; stroke-width: 2; stroke-linecap: round; }
+      .blue-line { stroke: #2194ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+      .muted-line { stroke: #92bfe8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+      .chip { fill: #eef8ff; stroke: #bedfff; stroke-width: 1; }
+      .chip-active { fill: #187cff; stroke: #187cff; stroke-width: 1; }
+      .dot { fill: #1e8cff; }
+    </style>
+  </defs>
+
+  <g id="asset-01-light-blue-white-gradient-background">
+    <rect width="1920" height="1080" fill="url(#bgGradient)"/>
+    <rect width="1920" height="1080" fill="url(#grid)" opacity="0.55"/>
+    <ellipse cx="285" cy="124" rx="470" ry="240" fill="url(#glowBlue)"/>
+    <ellipse cx="1565" cy="168" rx="430" ry="220" fill="url(#glowCyan)"/>
+    <ellipse cx="1180" cy="960" rx="600" ry="260" fill="url(#glowBlue)" opacity="0.75"/>
+    <path d="M136 910C332 792 496 828 696 744C899 660 1034 508 1262 522C1447 534 1533 640 1780 592" fill="none" stroke="#66c7ff" stroke-opacity="0.18" stroke-width="3"/>
+    <path d="M92 225C290 296 458 226 627 264C862 317 996 462 1218 418C1420 378 1566 257 1817 294" fill="none" stroke="#1e8cff" stroke-opacity="0.12" stroke-width="3"/>
+  </g>
+
+  <g id="board-header">
+    <text x="86" y="68" class="board-title">NeuOffer 首次登录用户画像 Onboarding 素材板</text>
+    <text x="88" y="96" class="board-subtitle">blue-white SaaS components / no real people / lightweight reusable illustrations</text>
+    <g transform="translate(1610 48)">
+      <rect x="0" y="0" width="214" height="42" rx="21" fill="#ffffff" stroke="#d5eaff"/>
+      <circle cx="26" cy="21" r="8" fill="#18a0ff"/>
+      <text x="46" y="26" class="small">16:9 web visual board</text>
+    </g>
+  </g>
+
+  <g id="asset-02-welcome-floating-cards" transform="translate(84 132)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">欢迎页漂浮卡片</text>
+    <text x="31" y="76" class="small">智能推荐 / 简历建议 / 成长路径</text>
+    <g transform="translate(40 103)">
+      <rect x="0" y="0" width="248" height="58" rx="18" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="31" cy="29" r="16" fill="url(#softBlueFill)"/>
+      <path d="M24 29h14M31 22v14" class="blue-line"/>
+      <text x="62" y="25" class="small">智能岗位推荐</text>
+      <rect x="62" y="36" width="112" height="7" rx="3.5" fill="#d7ecff"/>
+      <rect x="62" y="36" width="76" height="7" rx="3.5" fill="#2a98ff"/>
+    </g>
+    <g transform="translate(98 167)">
+      <rect x="0" y="0" width="250" height="58" rx="18" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="31" cy="29" r="16" fill="url(#mintFill)"/>
+      <path d="M25 31l7 6 13-17" fill="none" stroke="#00a886" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="62" y="25" class="small">简历优化建议</text>
+      <rect x="62" y="36" width="122" height="7" rx="3.5" fill="#d7ecff"/>
+      <rect x="62" y="36" width="94" height="7" rx="3.5" fill="#19c2a0"/>
+    </g>
+    <g transform="translate(54 224)">
+      <rect x="0" y="-20" width="270" height="54" rx="18" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="31" cy="7" r="16" fill="url(#warmFill)"/>
+      <path d="M24 10c12-1 18-7 22-18" fill="none" stroke="#f0a72f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M42-9l5 1-2 5" fill="none" stroke="#f0a72f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="62" y="3" class="small">求职成长路径</text>
+      <rect x="62" y="14" width="136" height="7" rx="3.5" fill="#d7ecff"/>
+      <rect x="62" y="14" width="108" height="7" rx="3.5" fill="#f4b84e"/>
+    </g>
+    <circle cx="326" cy="88" r="34" fill="#ecf8ff" stroke="#d7eaff"/>
+    <path d="M311 91c17 17 43 5 36-17-4-12-16-17-27-12-11 5-15 17-9 29Z" fill="url(#blueFill)" opacity="0.88"/>
+  </g>
+
+  <g id="asset-03-identity-profile-illustration" transform="translate(512 132)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">身份画像插画</text>
+    <text x="31" y="76" class="small">学生证 / 校园建筑 / 头像卡</text>
+    <g transform="translate(38 98)">
+      <rect x="0" y="24" width="146" height="116" rx="24" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="18" y="43" width="110" height="18" rx="9" fill="#e8f5ff"/>
+      <circle cx="40" cy="93" r="23" fill="url(#softBlueFill)" stroke="#badfff"/>
+      <path d="M27 111c8-12 20-16 26-16s18 4 27 16" fill="#d9eeff"/>
+      <circle cx="40" cy="86" r="9" fill="#55aaff"/>
+      <rect x="76" y="81" width="46" height="8" rx="4" fill="#9bd2ff"/>
+      <rect x="76" y="97" width="34" height="8" rx="4" fill="#c6e5ff"/>
+    </g>
+    <g transform="translate(173 93)">
+      <path d="M22 63h158v88H22z" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <path d="M4 63L101 4l97 59z" fill="url(#softBlueFill)" stroke="#b9dbf8"/>
+      <path d="M47 63V39h28v24M91 63V31h28v32M135 63V39h28v24" fill="#d9efff" stroke="#9fcbef"/>
+      <rect x="45" y="86" width="110" height="10" rx="5" fill="#d3ebff"/>
+      <rect x="45" y="111" width="110" height="10" rx="5" fill="#d3ebff"/>
+      <rect x="83" y="128" width="36" height="23" rx="8" fill="#2b98ff"/>
+    </g>
+    <g transform="translate(74 212)">
+      <rect x="0" y="0" width="232" height="38" rx="19" fill="#f2f9ff" stroke="#cfe8ff"/>
+      <circle cx="24" cy="19" r="8" fill="#1e8cff"/>
+      <rect x="42" y="13" width="64" height="12" rx="6" fill="#b9dbf8"/>
+      <rect x="118" y="13" width="82" height="12" rx="6" fill="#d7ecff"/>
+    </g>
+  </g>
+
+  <g id="asset-04-job-goal-illustration" transform="translate(940 132)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">求职目标插画</text>
+    <text x="31" y="76" class="small">岗位卡片 / 城市定位 / 目标箭头</text>
+    <g transform="translate(40 102)">
+      <rect x="0" y="0" width="174" height="118" rx="22" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="22" y="22" width="72" height="12" rx="6" fill="#2b98ff"/>
+      <rect x="22" y="48" width="124" height="9" rx="4.5" fill="#d7ecff"/>
+      <rect x="22" y="67" width="96" height="9" rx="4.5" fill="#d7ecff"/>
+      <rect x="22" y="91" width="54" height="18" rx="9" fill="#eaf7ff" stroke="#c7e5ff"/>
+      <rect x="88" y="91" width="54" height="18" rx="9" fill="#eaf7ff" stroke="#c7e5ff"/>
+    </g>
+    <g transform="translate(231 96)">
+      <path d="M55 0c31 0 55 24 55 55 0 45-55 100-55 100S0 100 0 55C0 24 24 0 55 0Z" fill="url(#softBlueFill)" stroke="#b9dbf8" filter="url(#tinyShadow)"/>
+      <circle cx="55" cy="55" r="23" fill="#ffffff" stroke="#8dc9ff"/>
+      <circle cx="55" cy="55" r="9" fill="#1e8cff"/>
+    </g>
+    <g transform="translate(119 116)">
+      <path d="M43 113C75 62 115 38 178 26" class="blue-line" filter="url(#lineGlow)"/>
+      <path d="M169 17l23 7-16 18" fill="none" stroke="#2194ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="113" r="8" fill="#19c2a0"/>
+      <circle cx="118" cy="51" r="6" fill="#7cc7ff"/>
+    </g>
+  </g>
+
+  <g id="asset-05-skill-tags-illustration" transform="translate(1368 132)">
+    <rect class="panel" width="468" height="276" rx="30"/>
+    <text x="30" y="48" class="label">能力标签插画</text>
+    <text x="31" y="76" class="small">技能芯片 / 证书卡片 / 数据图表</text>
+    <g transform="translate(34 103)">
+      <rect x="0" y="0" width="100" height="34" rx="17" fill="#187cff"/>
+      <text x="25" y="22" class="small white-text">Python</text>
+      <rect x="112" y="0" width="78" height="34" rx="17" fill="#eff8ff" stroke="#c9e6ff"/>
+      <text x="138" y="22" class="small">SQL</text>
+      <rect x="202" y="0" width="88" height="34" rx="17" fill="#eff8ff" stroke="#c9e6ff"/>
+      <text x="228" y="22" class="small">React</text>
+      <rect x="0" y="48" width="118" height="34" rx="17" fill="#eff8ff" stroke="#c9e6ff"/>
+      <text x="23" y="70" class="small">Data</text>
+      <rect x="132" y="48" width="132" height="34" rx="17" fill="#eafbf6" stroke="#b9efe1"/>
+      <text x="158" y="70" class="small">Teamwork</text>
+    </g>
+    <g transform="translate(318 96)">
+      <rect x="0" y="0" width="116" height="88" rx="18" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="30" cy="30" r="15" fill="url(#warmFill)" stroke="#f1cb73"/>
+      <path d="M24 31l5 5 10-14" fill="none" stroke="#e29a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="22" y="58" width="70" height="8" rx="4" fill="#d7ecff"/>
+      <rect x="22" y="72" width="52" height="7" rx="3.5" fill="#e8f5ff"/>
+    </g>
+    <g transform="translate(48 202)">
+      <rect x="0" y="0" width="346" height="42" rx="21" fill="#ffffff" stroke="#d6eaff"/>
+      <rect x="24" y="13" width="34" height="18" rx="6" fill="#bde4ff"/>
+      <rect x="74" y="7" width="34" height="24" rx="6" fill="#72c8ff"/>
+      <rect x="124" y="-2" width="34" height="33" rx="6" fill="#1e8cff"/>
+      <path d="M188 25c28-26 57-18 84-30 15-6 29-17 45-25" class="blue-line"/>
+    </g>
+  </g>
+
+  <g id="asset-06-pain-point-illustration" transform="translate(84 446)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">求职困难插画</text>
+    <text x="31" y="76" class="small">路径分叉 / 智能助手 / 简历面试</text>
+    <g transform="translate(42 112)">
+      <path d="M42 98c50-38 67-56 84-88" class="muted-line"/>
+      <path d="M42 98c57-15 86-12 130 10" class="muted-line"/>
+      <path d="M42 98c44 17 61 42 72 76" class="muted-line"/>
+      <circle cx="42" cy="98" r="13" fill="#1e8cff"/>
+      <circle cx="126" cy="10" r="11" fill="#c6e5ff" stroke="#7abef5"/>
+      <circle cx="172" cy="108" r="11" fill="#c6e5ff" stroke="#7abef5"/>
+      <circle cx="114" cy="174" r="11" fill="#c6e5ff" stroke="#7abef5"/>
+      <path d="M115 4l17 6-12 13M160 97l20 12-19 8M101 165l16 12-18 8" fill="none" stroke="#68b7f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(207 102)">
+      <rect x="0" y="20" width="122" height="112" rx="26" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="34" y="0" width="54" height="36" rx="18" fill="url(#blueFill)"/>
+      <circle cx="42" cy="72" r="7" fill="#1e8cff"/>
+      <circle cx="79" cy="72" r="7" fill="#1e8cff"/>
+      <path d="M43 97c13 12 29 12 43 0" fill="none" stroke="#77bff5" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-38" y="128" width="86" height="52" rx="16" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="-20" y="143" width="50" height="7" rx="3.5" fill="#d7ecff"/>
+      <rect x="-20" y="158" width="36" height="7" rx="3.5" fill="#d7ecff"/>
+      <rect x="83" y="124" width="78" height="58" rx="16" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <path d="M104 153h36M122 135v36" class="blue-line"/>
+    </g>
+  </g>
+
+  <g id="asset-07-recommendation-preference-illustration" transform="translate(512 446)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">推荐偏好插画</text>
+    <text x="31" y="76" class="small">推荐卡片流 / 偏好滑块 / 匹配圆环</text>
+    <g transform="translate(38 105)">
+      <rect x="0" y="28" width="144" height="92" rx="22" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="19" y="51" width="62" height="10" rx="5" fill="#2b98ff"/>
+      <rect x="19" y="74" width="98" height="8" rx="4" fill="#d7ecff"/>
+      <rect x="19" y="93" width="72" height="8" rx="4" fill="#e7f4ff"/>
+      <rect x="24" y="0" width="144" height="92" rx="22" fill="#ffffff" stroke="#d6eaff" opacity="0.82"/>
+      <rect x="43" y="23" width="66" height="10" rx="5" fill="#57b9ff"/>
+      <rect x="43" y="46" width="96" height="8" rx="4" fill="#d7ecff"/>
+    </g>
+    <g transform="translate(204 110)">
+      <circle cx="68" cy="68" r="52" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="68" cy="68" r="39" fill="none" stroke="#e2f0ff" stroke-width="12"/>
+      <path d="M68 29a39 39 0 1 1-33 60" fill="none" stroke="url(#blueFill)" stroke-width="12" stroke-linecap="round"/>
+      <text x="48" y="73" class="label">92</text>
+      <text x="84" y="73" class="small">%</text>
+    </g>
+    <g transform="translate(68 220)">
+      <rect x="0" y="0" width="244" height="34" rx="17" fill="#ffffff" stroke="#d6eaff"/>
+      <line x1="27" y1="17" x2="214" y2="17" stroke="#d4eaff" stroke-width="6" stroke-linecap="round"/>
+      <line x1="27" y1="17" x2="152" y2="17" stroke="#1e8cff" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="152" cy="17" r="13" fill="#ffffff" stroke="#1e8cff" stroke-width="4"/>
+    </g>
+  </g>
+
+  <g id="asset-08-profile-success-card" transform="translate(940 446)">
+    <rect class="panel" width="388" height="276" rx="30"/>
+    <text x="30" y="48" class="label">画像生成成功卡</text>
+    <text x="31" y="76" class="small">完成态 / 摘要 / 进入首页</text>
+    <g transform="translate(52 102)">
+      <rect x="0" y="0" width="284" height="154" rx="28" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="54" cy="50" r="25" fill="url(#mintFill)" stroke="#a5ebdc"/>
+      <path d="M42 51l9 9 17-24" fill="none" stroke="#00a886" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="93" y="34" width="124" height="12" rx="6" fill="#2b98ff"/>
+      <rect x="93" y="58" width="92" height="9" rx="4.5" fill="#d7ecff"/>
+      <g transform="translate(30 94)">
+        <rect x="0" y="0" width="74" height="22" rx="11" fill="#eef8ff" stroke="#c9e6ff"/>
+        <rect x="86" y="0" width="78" height="22" rx="11" fill="#eef8ff" stroke="#c9e6ff"/>
+        <rect x="176" y="0" width="54" height="22" rx="11" fill="#eafbf6" stroke="#b9efe1"/>
+      </g>
+      <rect x="84" y="124" width="116" height="22" rx="11" fill="url(#blueFill)"/>
+      <text x="111" y="140" class="mini white-text">Enter home</text>
+    </g>
+  </g>
+
+  <g id="asset-09-profile-to-resume-sync-diagram" transform="translate(1368 446)">
+    <rect class="panel" width="468" height="276" rx="30"/>
+    <text x="30" y="48" class="label">画像同步到简历</text>
+    <text x="31" y="76" class="small">画像数据 / 个人信息 / 简历基础资料</text>
+    <g transform="translate(38 112)">
+      <rect x="0" y="0" width="128" height="118" rx="24" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <circle cx="36" cy="38" r="18" fill="url(#softBlueFill)" stroke="#badfff"/>
+      <rect x="65" y="28" width="42" height="8" rx="4" fill="#2b98ff"/>
+      <rect x="25" y="74" width="78" height="8" rx="4" fill="#d7ecff"/>
+      <rect x="25" y="91" width="58" height="8" rx="4" fill="#e7f4ff"/>
+    </g>
+    <g transform="translate(185 151)">
+      <path d="M0 20h74" class="blue-line" filter="url(#lineGlow)"/>
+      <path d="M60 5l19 15-19 15" fill="none" stroke="#2194ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="38" cy="20" r="12" fill="#ffffff" stroke="#1e8cff" stroke-width="3"/>
+    </g>
+    <g transform="translate(282 101)">
+      <rect x="0" y="0" width="140" height="148" rx="24" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+      <rect x="22" y="24" width="72" height="12" rx="6" fill="#2b98ff"/>
+      <rect x="22" y="52" width="96" height="8" rx="4" fill="#d7ecff"/>
+      <rect x="22" y="72" width="88" height="8" rx="4" fill="#d7ecff"/>
+      <rect x="22" y="96" width="44" height="20" rx="10" fill="#eef8ff" stroke="#c9e6ff"/>
+      <rect x="74" y="96" width="44" height="20" rx="10" fill="#eafbf6" stroke="#b9efe1"/>
+      <path d="M25 130h88" stroke="#bedfff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g id="asset-10-ui-states-progress-options-chips" transform="translate(84 760)">
+    <rect class="panel" width="1752" height="234" rx="30"/>
+    <text x="32" y="47" class="label">UI 状态示例</text>
+    <text x="33" y="75" class="small">步骤进度条 / 选项卡片 / 技能标签 Chip</text>
+    <g id="progress-bar-state" transform="translate(36 104)">
+      <text x="0" y="-16" class="small">步骤进度条</text>
+      <line x1="28" y1="42" x2="420" y2="42" stroke="#d4eaff" stroke-width="8" stroke-linecap="round"/>
+      <line x1="28" y1="42" x2="184" y2="42" stroke="#1e8cff" stroke-width="8" stroke-linecap="round"/>
+      <g>
+        <circle cx="28" cy="42" r="18" fill="#187cff"/>
+        <text x="24" y="48" class="mini white-text">1</text>
+        <circle cx="106" cy="42" r="18" fill="#187cff"/>
+        <text x="102" y="48" class="mini white-text">2</text>
+        <circle cx="184" cy="42" r="18" fill="#187cff"/>
+        <text x="180" y="48" class="mini white-text">3</text>
+        <circle cx="262" cy="42" r="18" fill="#ffffff" stroke="#c9e6ff" stroke-width="3"/>
+        <text x="258" y="48" class="mini">4</text>
+        <circle cx="340" cy="42" r="18" fill="#ffffff" stroke="#c9e6ff" stroke-width="3"/>
+        <text x="336" y="48" class="mini">5</text>
+        <circle cx="420" cy="42" r="18" fill="#ffffff" stroke="#c9e6ff" stroke-width="3"/>
+        <text x="416" y="48" class="mini">6</text>
+      </g>
+    </g>
+    <g id="option-card-states" transform="translate(560 98)">
+      <text x="0" y="-10" class="small">选项卡片</text>
+      <g transform="translate(0 12)">
+        <rect x="0" y="0" width="168" height="84" rx="20" fill="#ffffff" stroke="#d6eaff" filter="url(#tinyShadow)"/>
+        <circle cx="30" cy="30" r="12" fill="#eaf7ff" stroke="#9bd2ff"/>
+        <rect x="56" y="24" width="76" height="10" rx="5" fill="#8bcaff"/>
+        <rect x="28" y="54" width="112" height="8" rx="4" fill="#d7ecff"/>
+      </g>
+      <g transform="translate(192 12)">
+        <rect x="0" y="0" width="168" height="84" rx="20" fill="#eff8ff" stroke="#187cff" stroke-width="2.5" filter="url(#tinyShadow)"/>
+        <circle cx="30" cy="30" r="12" fill="#187cff"/>
+        <path d="M24 30l5 5 10-12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="56" y="24" width="84" height="10" rx="5" fill="#187cff"/>
+        <rect x="28" y="54" width="112" height="8" rx="4" fill="#badfff"/>
+      </g>
+      <g transform="translate(384 12)">
+        <rect x="0" y="0" width="168" height="84" rx="20" fill="#f8fbff" stroke="#e0edf9" stroke-dasharray="5 7"/>
+        <circle cx="30" cy="30" r="12" fill="#eef5fb" stroke="#d2e4f4"/>
+        <rect x="56" y="24" width="72" height="10" rx="5" fill="#c9d9e8"/>
+        <rect x="28" y="54" width="112" height="8" rx="4" fill="#e1edf8"/>
+      </g>
+    </g>
+    <g id="skill-chip-states" transform="translate(1210 96)">
+      <text x="0" y="-8" class="small">技能标签 Chip</text>
+      <rect x="0" y="16" width="86" height="34" rx="17" class="chip-active"/>
+      <text x="25" y="38" class="small white-text">Java</text>
+      <rect x="98" y="16" width="104" height="34" rx="17" class="chip"/>
+      <text x="125" y="38" class="small">C++</text>
+      <rect x="214" y="16" width="118" height="34" rx="17" class="chip"/>
+      <text x="238" y="38" class="small">Vue</text>
+      <rect x="0" y="66" width="142" height="34" rx="17" fill="#eafbf6" stroke="#b9efe1"/>
+      <text x="25" y="88" class="small">机器学习</text>
+      <rect x="154" y="66" width="132" height="34" rx="17" fill="#fff9ec" stroke="#f0dfb7"/>
+      <text x="179" y="88" class="small">证书经历</text>
+      <rect x="298" y="66" width="44" height="34" rx="17" fill="#ffffff" stroke="#c9e6ff"/>
+      <path d="M313 83h14M320 76v14" class="blue-line"/>
+    </g>
+  </g>
+</svg>

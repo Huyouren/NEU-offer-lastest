@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>候选人质量</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: #101828;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid #dbe8ff;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: #f8fbff; color: #667085; font-weight: 950; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #eef6ff; }
+    .score {
+      width: 72px;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eaf1fb;
+    }
+    .score span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+    }
+    .warn { color: #d97706; font-weight: 950; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>画像指标</th><th>当前值</th><th>热度</th><th>判断</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>本科及以上占比</td><td>92.1%</td><td><div class="score"><span style="width:92%"></span></div></td><td>稳定</td></tr>
+      <tr><td>专业匹配度</td><td>68.4%</td><td><div class="score"><span style="width:68%"></span></div></td><td class="warn">轻微预警</td></tr>
+      <tr><td>技能标签命中率</td><td>81.2%</td><td><div class="score"><span style="width:81%"></span></div></td><td>良好</td></tr>
+      <tr><td>平均实习经历</td><td>1.8 段</td><td><div class="score"><span style="width:72%"></span></div></td><td>提升</td></tr>
+      <tr><td>竞赛 / 项目经历占比</td><td>56.7%</td><td><div class="score"><span style="width:57%"></span></div></td><td>可优化</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
